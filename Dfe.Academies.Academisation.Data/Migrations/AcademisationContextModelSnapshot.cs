@@ -2586,6 +2586,18 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("HqtfConsiderationSupportingEvidence");
 
+                            b1.Property<string>("ImpactOnSenProvisionAdditionalInformation")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ImpactOnSenProvisionAdditionalInformation");
+
+                            b1.Property<string>("ImpactOnSenProvisionImprovesProvision")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ImpactOnSenProvisionImprovesProvision");
+
+                            b1.Property<string>("ImpactOnSenProvisionSupportingEvidence")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ImpactOnSenProvisionSupportingEvidence");
+
                             b1.Property<string>("LandTransactionApplication")
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("LandTransactionApplication");

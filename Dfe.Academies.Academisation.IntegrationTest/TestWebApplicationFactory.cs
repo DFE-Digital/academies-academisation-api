@@ -120,6 +120,7 @@ public class TestWebApplicationFactory : WebApplicationFactory<WebApi.Program>
 		project.SetSpecialistBaseConsiderations(YesNoNotApplicableAnswer.NotApplicable, null, null);
 		project.SetTrustExperienceAndGovernance(YesNoNotApplicableAnswer.NotApplicable, null, null);
 		project.SetLocalSenPlans(YesNoNotApplicableAnswer.NotApplicable, null, null);
+		project.SetImpactOnSenProvision(YesNoNotApplicableAnswer.NotApplicable, null, null);
 
 		Context.Add(project);
 		await Context.SaveChangesAsync();
