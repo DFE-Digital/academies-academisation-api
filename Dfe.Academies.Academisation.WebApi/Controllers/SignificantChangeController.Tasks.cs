@@ -509,6 +509,34 @@ namespace Dfe.Academies.Academisation.WebApi.Controllers
 			};
 		}
 
+		/// <summary>Updates specialist base considerations for a significant change project.</summary>
+		[HttpPut("{id:int}/SpecialistBaseConsiderations", Name = "SetSignificantChangeSpecialistBaseConsiderations")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult> SetSignificantChangeSpecialistBaseConsiderations(
+			int id,
+			[FromBody] SetSignificantChangeSpecialistBaseConsiderationsPublicCommand request,
+			CancellationToken cancellationToken)
+		{
+			var command = new SetSignificantChangeSpecialistBaseConsiderationsCommand(
+				id,
+				request.Answer,
+				request.AdditionalInformation,
+				request.SupportingEvidenceSharepointLink);
+
+			CommandResult result = await _mediator.Send(command, cancellationToken);
+
+			return result switch
+			{
+				CommandSuccessResult => Ok(),
+				NotFoundCommandResult => NotFound(),
+				CommandValidationErrorResult validationErrorResult =>
+					BadRequest(validationErrorResult.ValidationErrors),
+				_ => throw new NotImplementedException()
+			};
+		}
+
 		/// <summary>Updates trust experience and governance for a significant change project.</summary>
 		[HttpPut("{id:int}/TrustExperienceAndGovernance", Name = "SetSignificantChangeTrustExperienceAndGovernance")]
 		[ProducesResponseType(StatusCodes.Status200OK)]

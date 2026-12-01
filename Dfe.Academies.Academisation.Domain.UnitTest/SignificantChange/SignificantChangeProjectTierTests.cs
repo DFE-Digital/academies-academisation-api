@@ -96,6 +96,55 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 		[InlineData(YesNoNotApplicableAnswer.Yes)]
 		[InlineData(YesNoNotApplicableAnswer.NotApplicable)]
 		[InlineData(null)]
+		public void SetSpecialistBaseConsiderations_WhenNoLongerNo_ClearsDetailsAndRecalculatesTier(YesNoNotApplicableAnswer? answer)
+		{
+			var project = CreateTierOneProject();
+			project.SetSpecialistBaseConsiderations(YesNoNotApplicableAnswer.No, "Requirements gap", "Evidence");
+			project.Tier.Should().Be(2);
+			project.Details.SpecialistBaseConsiderationsAdditionalInformation.Should().Be("Requirements gap");
+
+			project.SetSpecialistBaseConsiderations(answer, "Stale details", "Updated evidence");
+
+			project.Tier.Should().Be(1);
+			project.Details.SpecialistBaseConsiderationsMeetRequirements.Should().Be(answer);
+			project.Details.SpecialistBaseConsiderationsAdditionalInformation.Should().BeNull();
+			project.Details.SpecialistBaseConsiderationsSupportingEvidence.Should().Be("Updated evidence");
+		}
+
+		[Theory]
+		[InlineData(3, false, 3)]
+		[InlineData(1, true, 2)]
+		public void SetSpecialistBaseConsiderations_PreservesOtherTierTriggers(byte tier, bool otherTrigger, byte expected)
+		{
+			var project = CreateTierOneProject(tier);
+			project.Details.FhaRisksOrIssuesRaised = otherTrigger;
+
+			project.SetSpecialistBaseConsiderations(YesNoNotApplicableAnswer.No, "Details", null);
+			project.SetSpecialistBaseConsiderations(YesNoNotApplicableAnswer.Yes, null, null);
+
+			project.Tier.Should().Be(expected);
+		}
+
+		[Theory]
+		[InlineData(null, null, SignificantChangeTaskStatus.NotStarted)]
+		[InlineData(YesNoNotApplicableAnswer.No, null, SignificantChangeTaskStatus.InProgress)]
+		[InlineData(YesNoNotApplicableAnswer.No, " ", SignificantChangeTaskStatus.InProgress)]
+		[InlineData(YesNoNotApplicableAnswer.No, "Details", SignificantChangeTaskStatus.Completed)]
+		[InlineData(YesNoNotApplicableAnswer.Yes, null, SignificantChangeTaskStatus.Completed)]
+		[InlineData(YesNoNotApplicableAnswer.NotApplicable, null, SignificantChangeTaskStatus.Completed)]
+		public void GetSpecialistBaseConsiderationsTaskStatus_RequiresDetailsOnlyForNo(
+			YesNoNotApplicableAnswer? answer, string? details, SignificantChangeTaskStatus expected)
+		{
+			var project = CreateTierOneProject();
+			project.SetSpecialistBaseConsiderations(answer, details, null);
+
+			project.Details.GetSpecialistBaseConsiderationsTaskStatus().Should().Be(expected);
+		}
+
+		[Theory]
+		[InlineData(YesNoNotApplicableAnswer.Yes)]
+		[InlineData(YesNoNotApplicableAnswer.NotApplicable)]
+		[InlineData(null)]
 		public void SetTrustExperienceAndGovernance_WhenNoLongerNo_ClearsDetailsAndRecalculatesTier(YesNoNotApplicableAnswer? answer)
 		{
 			var project = CreateTierOneProject();

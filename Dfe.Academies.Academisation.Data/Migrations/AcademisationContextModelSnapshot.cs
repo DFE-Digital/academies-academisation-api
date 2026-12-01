@@ -2618,18 +2618,6 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("LocalAuthoritySupportingEvidenceLink");
 
-                            b1.Property<string>("MainstreamSchoolSatelliteConsiderationsAdditionalInformation")
-                                .HasColumnType("nvarchar(max)")
-                                .HasColumnName("MainstreamSchoolSatelliteConsiderationsAdditionalInformation");
-
-                            b1.Property<string>("MainstreamSchoolSatelliteConsiderationsMeetRequirements")
-                                .HasColumnType("nvarchar(max)")
-                                .HasColumnName("MainstreamSchoolSatelliteConsiderationsMeetRequirements");
-
-                            b1.Property<string>("MainstreamSchoolSatelliteConsiderationsSupportingEvidence")
-                                .HasColumnType("nvarchar(max)")
-                                .HasColumnName("MainstreamSchoolSatelliteConsiderationsSupportingEvidence");
-
                             b1.Property<string>("LocalSenPlansAdditionalInformation")
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("LocalSenPlansAdditionalInformation");
@@ -2641,6 +2629,18 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                             b1.Property<string>("LocalSenPlansSupportingEvidence")
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("LocalSenPlansSupportingEvidence");
+
+                            b1.Property<string>("MainstreamSchoolSatelliteConsiderationsAdditionalInformation")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("MainstreamSchoolSatelliteConsiderationsAdditionalInformation");
+
+                            b1.Property<string>("MainstreamSchoolSatelliteConsiderationsMeetRequirements")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("MainstreamSchoolSatelliteConsiderationsMeetRequirements");
+
+                            b1.Property<string>("MainstreamSchoolSatelliteConsiderationsSupportingEvidence")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("MainstreamSchoolSatelliteConsiderationsSupportingEvidence");
 
                             b1.Property<bool?>("MeetsOfstedStandards")
                                 .HasColumnType("bit")
@@ -2745,6 +2745,18 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                             b1.Property<string>("SpecialSchoolSatelliteConsiderationsSupportingEvidence")
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SpecialSchoolSatelliteConsiderationsSupportingEvidence");
+
+                            b1.Property<string>("SpecialistBaseConsiderationsAdditionalInformation")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseConsiderationsAdditionalInformation");
+
+                            b1.Property<string>("SpecialistBaseConsiderationsMeetRequirements")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseConsiderationsMeetRequirements");
+
+                            b1.Property<string>("SpecialistBaseConsiderationsSupportingEvidence")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseConsiderationsSupportingEvidence");
 
                             b1.Property<string>("StakeholderObjectionsDetails")
                                 .HasColumnType("nvarchar(max)")

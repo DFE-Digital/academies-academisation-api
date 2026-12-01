@@ -93,6 +93,9 @@ public class SignificantChangeProjectDetails
 	public YesNoNotApplicableAnswer? MainstreamSchoolSatelliteConsiderationsMeetRequirements { get; set; }
 	public string? MainstreamSchoolSatelliteConsiderationsAdditionalInformation { get; set; }
 	public string? MainstreamSchoolSatelliteConsiderationsSupportingEvidence { get; set; }
+	public YesNoNotApplicableAnswer? SpecialistBaseConsiderationsMeetRequirements { get; set; }
+	public string? SpecialistBaseConsiderationsAdditionalInformation { get; set; }
+	public string? SpecialistBaseConsiderationsSupportingEvidence { get; set; }
 	public YesNoNotApplicableAnswer? TrustExperienceAndGovernanceAnswer { get; set; }
 	public string? TrustExperienceAndGovernanceAdditionalInformation { get; set; }
 	public string? TrustExperienceAndGovernanceSupportingEvidence { get; set; }
@@ -357,6 +360,18 @@ public class SignificantChangeProjectDetails
 
 		if (MainstreamSchoolSatelliteConsiderationsMeetRequirements == YesNoNotApplicableAnswer.No
 			&& string.IsNullOrWhiteSpace(MainstreamSchoolSatelliteConsiderationsAdditionalInformation))
+			return SignificantChangeTaskStatus.InProgress;
+
+		return SignificantChangeTaskStatus.Completed;
+	}
+
+	public SignificantChangeTaskStatus GetSpecialistBaseConsiderationsTaskStatus()
+	{
+		if (!SpecialistBaseConsiderationsMeetRequirements.HasValue)
+			return SignificantChangeTaskStatus.NotStarted;
+
+		if (SpecialistBaseConsiderationsMeetRequirements == YesNoNotApplicableAnswer.No
+			&& string.IsNullOrWhiteSpace(SpecialistBaseConsiderationsAdditionalInformation))
 			return SignificantChangeTaskStatus.InProgress;
 
 		return SignificantChangeTaskStatus.Completed;
