@@ -74,6 +74,9 @@ public class SignificantChangeProjectDetails
 	public YesNoNotApplicableAnswer? LocalSenPlansConflict { get; set; }
 	public string? LocalSenPlansAdditionalInformation { get; set; }
 	public string? LocalSenPlansSupportingEvidence { get; set; }
+	public YesNoNotApplicableAnswer? ImpactOnSenProvisionImprovesProvision { get; set; }
+	public string? ImpactOnSenProvisionAdditionalInformation { get; set; }
+	public string? ImpactOnSenProvisionSupportingEvidence { get; set; }
 
 
 	public SignificantChangeTaskStatus GetSatelliteSiteArrangementTaskStatus()
@@ -93,6 +96,9 @@ public class SignificantChangeProjectDetails
 	public YesNoNotApplicableAnswer? MainstreamSchoolSatelliteConsiderationsMeetRequirements { get; set; }
 	public string? MainstreamSchoolSatelliteConsiderationsAdditionalInformation { get; set; }
 	public string? MainstreamSchoolSatelliteConsiderationsSupportingEvidence { get; set; }
+	public YesNoNotApplicableAnswer? TrustExperienceAndGovernanceAnswer { get; set; }
+	public string? TrustExperienceAndGovernanceAdditionalInformation { get; set; }
+	public string? TrustExperienceAndGovernanceSupportingEvidence { get; set; }
 
 	public SignificantChangeTaskStatus GetEqualitiesTaskStatus()
 	{
@@ -359,6 +365,18 @@ public class SignificantChangeProjectDetails
 		return SignificantChangeTaskStatus.Completed;
 	}
 
+	public SignificantChangeTaskStatus GetTrustExperienceAndGovernanceTaskStatus()
+	{
+		if (!TrustExperienceAndGovernanceAnswer.HasValue)
+			return SignificantChangeTaskStatus.NotStarted;
+
+		if (TrustExperienceAndGovernanceAnswer == YesNoNotApplicableAnswer.No
+			&& string.IsNullOrWhiteSpace(TrustExperienceAndGovernanceAdditionalInformation))
+			return SignificantChangeTaskStatus.InProgress;
+
+		return SignificantChangeTaskStatus.Completed;
+	}
+
 	public SignificantChangeTaskStatus GetLocalSenPlansTaskStatus()
 	{
 		if (!LocalSenPlansConflict.HasValue)
@@ -366,6 +384,18 @@ public class SignificantChangeProjectDetails
 
 		if (LocalSenPlansConflict == YesNoNotApplicableAnswer.Yes
 		    && string.IsNullOrWhiteSpace(LocalSenPlansAdditionalInformation))
+			return SignificantChangeTaskStatus.InProgress;
+
+		return SignificantChangeTaskStatus.Completed;
+	}
+
+	public SignificantChangeTaskStatus GetImpactOnSenProvisionTaskStatus()
+	{
+		if (!ImpactOnSenProvisionImprovesProvision.HasValue)
+			return SignificantChangeTaskStatus.NotStarted;
+
+		if (ImpactOnSenProvisionImprovesProvision == YesNoNotApplicableAnswer.No
+		    && string.IsNullOrWhiteSpace(ImpactOnSenProvisionAdditionalInformation))
 			return SignificantChangeTaskStatus.InProgress;
 
 		return SignificantChangeTaskStatus.Completed;

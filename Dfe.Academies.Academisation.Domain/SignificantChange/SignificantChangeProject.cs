@@ -323,11 +323,27 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 			SetProjectTier();
 		}
 
+		public void SetTrustExperienceAndGovernance(YesNoNotApplicableAnswer? answer, string? additionalInformation, string? supportingEvidence)
+		{
+			Details.TrustExperienceAndGovernanceAnswer = answer;
+			Details.TrustExperienceAndGovernanceAdditionalInformation = answer is YesNoNotApplicableAnswer.No ? additionalInformation : null;
+			Details.TrustExperienceAndGovernanceSupportingEvidence = supportingEvidence;
+			SetProjectTier();
+		}
+
 		public void SetLocalSenPlans(YesNoNotApplicableAnswer? answer, string? additionalInformation, string? supportingEvidence)
 		{
 			Details.LocalSenPlansConflict = answer;
 			Details.LocalSenPlansAdditionalInformation = answer is YesNoNotApplicableAnswer.Yes ? additionalInformation : null;
 			Details.LocalSenPlansSupportingEvidence = supportingEvidence;
+			SetProjectTier();
+		}
+
+		public void SetImpactOnSenProvision(YesNoNotApplicableAnswer? answer, string? additionalInformation, string? supportingEvidence)
+		{
+			Details.ImpactOnSenProvisionImprovesProvision = answer;
+			Details.ImpactOnSenProvisionAdditionalInformation = answer is YesNoNotApplicableAnswer.No ? additionalInformation : null;
+			Details.ImpactOnSenProvisionSupportingEvidence = supportingEvidence;
 			SetProjectTier();
 		}
 
@@ -367,7 +383,9 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 				|| SatelliteSiteNotAGenuineExpansion()
 				|| HasSpecialSchoolSatelliteConsiderationsNotMetRequirements()
 				|| HasMainstreamSchoolSatelliteConsiderationsNotMetRequirements()
-				|| HasLocalSenPlansConflict();
+				|| HasTrustExperienceAndGovernanceNotMetRequirements()
+				|| HasLocalSenPlansConflict()
+				|| SenProvisionNotImproved();
 		}
 
 		private bool HasAdmissionsVariationTierTwoCombination()
@@ -439,5 +457,11 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 
 		private bool HasMainstreamSchoolSatelliteConsiderationsNotMetRequirements()
 			=> Details.MainstreamSchoolSatelliteConsiderationsMeetRequirements == YesNoNotApplicableAnswer.No;
+
+		private bool HasTrustExperienceAndGovernanceNotMetRequirements()
+			=> Details.TrustExperienceAndGovernanceAnswer == YesNoNotApplicableAnswer.No;
+
+		private bool SenProvisionNotImproved()
+			=> Details.ImpactOnSenProvisionImprovesProvision == YesNoNotApplicableAnswer.No;
 	}
 }
