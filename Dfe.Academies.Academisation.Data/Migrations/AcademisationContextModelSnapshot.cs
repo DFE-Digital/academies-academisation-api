@@ -2482,6 +2482,18 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                             b1.Property<int>("SignificantChangeProjectId")
                                 .HasColumnType("int");
 
+                            b1.Property<string>("AcademyPerformanceConcernsAdditionalInformation")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("AcademyPerformanceConcernsAdditionalInformation");
+
+                            b1.Property<string>("AcademyPerformanceConcernsAnswer")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("AcademyPerformanceConcernsAnswer");
+
+                            b1.Property<string>("AcademyPerformanceConcernsSupportingEvidence")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("AcademyPerformanceConcernsSupportingEvidence");
+
                             b1.Property<bool?>("AdmissionsVariationAdmissionsTeamSupportive")
                                 .HasColumnType("bit")
                                 .HasColumnName("AdmissionsVariationAdmissionsTeamSupportive");

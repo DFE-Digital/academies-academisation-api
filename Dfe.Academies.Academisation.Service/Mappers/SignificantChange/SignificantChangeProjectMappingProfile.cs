@@ -232,7 +232,15 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.ImpactOnSenProvisionSupportingEvidence,
 				options => options.MapFrom(source => source.Details.ImpactOnSenProvisionSupportingEvidence))
 			.ForMember(destination => destination.ImpactOnSenProvisionTaskStatus,
-				options => options.MapFrom(source => source.Details.GetImpactOnSenProvisionTaskStatus().ToString()));
+				options => options.MapFrom(source => source.Details.GetImpactOnSenProvisionTaskStatus().ToString()))
+			.ForMember(destination => destination.AcademyPerformanceConcernsAnswer,
+				options => options.MapFrom(source => source.Details.AcademyPerformanceConcernsAnswer))
+			.ForMember(destination => destination.AcademyPerformanceConcernsAdditionalInformation,
+				options => options.MapFrom(source => source.Details.AcademyPerformanceConcernsAdditionalInformation))
+			.ForMember(destination => destination.AcademyPerformanceConcernsSupportingEvidence,
+				options => options.MapFrom(source => source.Details.AcademyPerformanceConcernsSupportingEvidence))
+			.ForMember(destination => destination.AcademyPerformanceConcernsTaskStatus,
+				options => options.MapFrom(source => source.Details.GetAcademyPerformanceConcernsTaskStatus().ToString()));
 
 
 		CreateMap<SignificantChangeProjectDto, SignificantChangeConsultationDurationResponse>()
@@ -400,6 +408,16 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.ImpactOnSenProvisionTaskStatus));
 
+		CreateMap<SignificantChangeProjectDto, SignificantChangeAcademyPerformanceConcernsResponse>()
+			.ForMember(destination => destination.Answer,
+				options => options.MapFrom(source => source.AcademyPerformanceConcernsAnswer))
+			.ForMember(destination => destination.AdditionalInformation,
+				options => options.MapFrom(source => source.AcademyPerformanceConcernsAdditionalInformation))
+			.ForMember(destination => destination.SupportingEvidence,
+				options => options.MapFrom(source => source.AcademyPerformanceConcernsSupportingEvidence))
+			.ForMember(destination => destination.Status,
+				options => options.MapFrom(source => source.AcademyPerformanceConcernsTaskStatus));
+
 		CreateMap<SignificantChangeProjectDto, SignificantChangeAdmissionVariationResponse>()
 			.ForMember(destination => destination.AdmissionsVariationRequired,
 				options => options.MapFrom(source => source.AdmissionsVariationRequired))
@@ -482,6 +500,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.LocalSenPlans,
 				options => options.MapFrom(source => source))
 			.ForMember(destination => destination.ImpactOnSenProvision,
+				options => options.MapFrom(source => source))
+			.ForMember(destination => destination.AcademyPerformanceConcerns,
 				options => options.MapFrom(source => source));
 	}
 }
