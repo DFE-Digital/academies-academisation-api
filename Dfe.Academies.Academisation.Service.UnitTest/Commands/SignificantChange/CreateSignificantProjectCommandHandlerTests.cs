@@ -84,7 +84,10 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 				p.Status == SignificantChangeStatus.PreDecision &&
 				p.LocalAuthorityName == localAuthorityName &&
 				p.CompaniesHouseNumber == companiesHouseNumber &&
-				p.RegionName == regionName
+				p.RegionName == regionName &&
+				p.TrustApplication.SubmittedByUserId == request.SubmittedByUserId &&
+				p.TrustApplication.SignificantChangeDate == request.SignificantChangeDate &&
+				p.TrustApplication.FundingDetails == request.FundingDetails
 			)), Times.Once);
 
 			_mockAcademiesQueryService.Verify(x => x.GetTrust(request.TrustUkprn), Times.Once);
@@ -181,8 +184,19 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 				Tier: 2,
 				Route: "Change of age range",
 				TrustUkprn: trustUkprn,
-				ApplicationId: null,
-				ApplicationReference: null);
+				ApplicationId: "SC-2026-0001",
+				ApplicationReference: "SC_12345")
+			{
+				SubmittedByUserId = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+				SubmittedByEmail = "submitter@education.gov.uk",
+				SubmittedByFullName = "Submitter",
+				SubmittedOn = new DateTimeOffset(2026, 12, 7, 0, 0, 0, TimeSpan.Zero),
+				SignificantChangeDate = new DateOnly(2027, 1, 15),
+				RequestAdmissionsVariation = true,
+				FundingRequired = true,
+				FundingSecured = false,
+				FundingDetails = "Funding to be confirmed"
+			};
 		}
 	}
 }

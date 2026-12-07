@@ -5,6 +5,8 @@ namespace Dfe.Academies.Academisation.Service.CommandValidations
 {
 	public class CreateSignificantProjectCommandValidator : AbstractValidator<CreateSignificantProjectCommand>
 	{
+		private const int MaxOptionalTextLength = 2000;
+
 		public CreateSignificantProjectCommandValidator()
 		{
 
@@ -24,6 +26,49 @@ namespace Dfe.Academies.Academisation.Service.CommandValidations
 				.NotNull().WithMessage("TrustUkprn must not be null")
 				.Length(8).WithMessage("TrustUkprn must be length 8")
 				.Must(m => m != null && m.StartsWith('1')).WithMessage("TrustUkprn must start with a 1");
+
+			RuleFor(x => x.ApplicationId)
+				.NotEmpty()
+				.MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.ApplicationReference)
+				.NotEmpty()
+				.MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SubmittedByEmail).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SubmittedByFullName).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.ProposedAdmissionsChanges).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.DraftAdmissionsArrangementsFileId).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.ConsultationOutcomesSummary).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.ConsultationEvidenceFileId).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.LocalAuthorityObjections).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.NoLocalAuthorityObjectionsEvidenceFileId).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.ReligiousBodyConsentSecuredEvidenceFileId).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.ReligiousBodyConsentNotSecuredReason).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.RemovingSixthForm).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SpecialistBaseParentalEngagement).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.OfstedOutcomeIfKnown).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SenProvision).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SignificantChangeDescriptionAndRationale).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SpecialistBaseCurriculumOffer).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SpecialistBasePupilOutcomesAndProgress).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.LocalAreaSendPlanIntegration).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SatelliteSiteChangeType).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.AdmissionAndCurriculumArrangements).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.PhysicalCharacteristicsAndUseOfFacilities).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.GovernanceAndLeadership).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SpecialSchoolSatelliteProvisionDetails).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SpecialistBaseChangeType).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.LocalAuthorityPlacements).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.IntegrationWithSchoolCommunity).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.LargeSpecialistBaseJustification).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.EligibleForInterventionMeasuresReason).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.NotMeetIndependentSchoolStandardsReason).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.NotComplyWithFireSafetyOrderReason).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.SenMainstreamPupilPlaceChangeType).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.PsedImpactMitigation).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.PupilEquityConsiderations).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.LandTransactionProposalNotSubmittedReason).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.PlanningPermissionNotObtainedReason).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.FundingDetails).MaximumLength(MaxOptionalTextLength);
 		}
 	}
 }

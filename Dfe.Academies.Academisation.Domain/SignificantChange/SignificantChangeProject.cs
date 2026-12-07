@@ -229,6 +229,11 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 			TrustApplication.ApplicationReference = applicationReference;
 		}
 
+		public void SetTrustApplication(SignificantChangeTrustApplication trustApplication)
+		{
+			TrustApplication = trustApplication;
+		}
+
 		public void SetEqualitiesImpactAssessment(bool? equalitiesImpactAssessmentCompleted, string? equalitiesImpactAssessmentNoReason,
 			EqualitiesImpact? equalitiesImpactIdentified, string? equalitiesLikelyDetails, string? equalitiesSomeImpactDetails,
 			string? equalitiesImpactSupportingEvidence)

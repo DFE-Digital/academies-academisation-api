@@ -1203,8 +1203,10 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
                 Tier: 2,
                 Route: "Change of age range",
                 TrustUkprn: "12345678",
-                ApplicationId: null,
-                ApplicationReference: null);
+                ApplicationId: "SC-2026-0001",
+                ApplicationReference: "SC_12345")
+            {
+            };
         }
 
         private static GetSignificantProjectsQuery CreateValidQuery()
