@@ -996,8 +996,6 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 		significantChangeConfiguration.Property(p => p.AssignedUserFullName).HasColumnName("AssignedUserFullName");
 		significantChangeConfiguration.Property(p => p.Tier).HasColumnName("Tier").IsRequired();
 		significantChangeConfiguration.Property(p => p.TypeOfSignificantChange).HasColumnName("TypeOfSignificantChange").IsRequired();
-		significantChangeConfiguration.Property(p => p.ApplicationId).HasColumnName("ApplicationId");
-		significantChangeConfiguration.Property(p => p.ApplicationReference).HasColumnName("ApplicationReference");
 		significantChangeConfiguration.Property(p => p.TrustUkprn).HasColumnName("TrustUkprn").IsRequired();
 		significantChangeConfiguration.Property(p => p.TrustName).HasColumnName("TrustName").IsRequired();
 		significantChangeConfiguration.Property(p => p.LocalAuthorityName).HasColumnName("LocalAuthorityName");
@@ -1085,6 +1083,12 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 			details.Property(d => d.ImpactOnSenProvisionImprovesProvision).HasConversion<string>().HasColumnName("ImpactOnSenProvisionImprovesProvision");
 			details.Property(d => d.ImpactOnSenProvisionAdditionalInformation).HasColumnName("ImpactOnSenProvisionAdditionalInformation");
 			details.Property(d => d.ImpactOnSenProvisionSupportingEvidence).HasColumnName("ImpactOnSenProvisionSupportingEvidence");
+		});
+
+		significantChangeConfiguration.OwnsOne(p => p.TrustApplication, trustApplication =>
+		{
+			trustApplication.Property(t => t.ApplicationId).HasColumnName("ApplicationId");
+			trustApplication.Property(t => t.ApplicationReference).HasColumnName("ApplicationReference");
 		});
 	}
 }

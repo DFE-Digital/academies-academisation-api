@@ -41,8 +41,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 					establishment.Gor.Name),
 				dateTimeProvider.Now);
 
-			significantChangeProject.ApplicationId = command.ApplicationId;
-			significantChangeProject.ApplicationReference = command.ApplicationReference;
+			significantChangeProject.SetTrustApplication(command.ApplicationId, command.ApplicationReference);
 
 			significantChangeProjectRepository.Insert(significantChangeProject);
 			await significantChangeProjectRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
@@ -59,8 +58,8 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				Status = significantChangeProject.Status.ToString(),
 				LocalAuthorityName = significantChangeProject.LocalAuthorityName,
 				CompaniesHouseNumber = significantChangeProject.CompaniesHouseNumber,
-				ApplicationId = significantChangeProject.ApplicationId,
-				ApplicationReference = significantChangeProject.ApplicationReference
+				ApplicationId = significantChangeProject.TrustApplication.ApplicationId,
+				ApplicationReference = significantChangeProject.TrustApplication.ApplicationReference
 			});
 		}
 

@@ -11,6 +11,10 @@ public class SignificantChangeProjectMappingProfile : Profile
 	public SignificantChangeProjectMappingProfile()
 	{
 		CreateMap<SignificantChangeProject, SignificantChangeProjectDto>()
+			.ForMember(destination => destination.ApplicationId,
+				options => options.MapFrom(source => source.TrustApplication.ApplicationId))
+			.ForMember(destination => destination.ApplicationReference,
+				options => options.MapFrom(source => source.TrustApplication.ApplicationReference))
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.Status.ToString()))
 			.ForMember(destination => destination.TrustConsultedStakeholders,

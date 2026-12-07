@@ -48,10 +48,9 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 		public string TrustName { get; private set; } = string.Empty;
 		public string TrustUkprn { get; private set; } = string.Empty;
 		public string TypeOfSignificantChange { get; private set; } = string.Empty;
-		public string? ApplicationId { get; set; }
-		public string? ApplicationReference { get; set; }
 		public DateTime? ReadOnlyDate { get; private set; }
 		public SignificantChangeProjectDetails Details { get; private set; } = new();
+		public SignificantChangeTrustApplication TrustApplication { get; private set; } = new();
 		public string? LocalAuthorityName { get; private set; }
 		public string? CompaniesHouseNumber { get; private set; }
 		public bool ProjectSentToComplete { get; private set; } = false;
@@ -222,6 +221,12 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 		public void SetReadOnlyDate(DateTime readOnlyDate)
 		{
 			this.ReadOnlyDate = readOnlyDate;
+		}
+
+		public void SetTrustApplication(string? applicationId, string? applicationReference)
+		{
+			TrustApplication.ApplicationId = applicationId;
+			TrustApplication.ApplicationReference = applicationReference;
 		}
 
 		public void SetEqualitiesImpactAssessment(bool? equalitiesImpactAssessmentCompleted, string? equalitiesImpactAssessmentNoReason,

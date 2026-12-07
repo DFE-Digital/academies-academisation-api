@@ -877,14 +877,6 @@ namespace Dfe.Academies.Academisation.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ApplicationId")
-                        .HasColumnType("nvarchar(max)")
-                        .HasColumnName("ApplicationId");
-
-                    b.Property<string>("ApplicationReference")
-                        .HasColumnType("nvarchar(max)")
-                        .HasColumnName("ApplicationReference");
-
                     b.Property<string>("AssignedUserEmailAddress")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("AssignedUserEmailAddress");
@@ -2806,7 +2798,31 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasForeignKey("SignificantChangeProjectId");
                         });
 
+                    b.OwnsOne("Dfe.Academies.Academisation.Domain.SignificantChange.SignificantChangeTrustApplication", "TrustApplication", b1 =>
+                        {
+                            b1.Property<int>("SignificantChangeProjectId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("ApplicationId")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ApplicationId");
+
+                            b1.Property<string>("ApplicationReference")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ApplicationReference");
+
+                            b1.HasKey("SignificantChangeProjectId");
+
+                            b1.ToTable("SignificantChangeProject", "academisation");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SignificantChangeProjectId");
+                        });
+
                     b.Navigation("Details")
+                        .IsRequired();
+
+                    b.Navigation("TrustApplication")
                         .IsRequired();
                 });
 
