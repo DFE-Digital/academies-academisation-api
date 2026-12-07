@@ -2811,6 +2811,250 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("ApplicationReference");
 
+                            b1.Property<Guid?>("SubmittedByUserId")
+                                .HasColumnType("uniqueidentifier")
+                                .HasColumnName("SubmittedByUserId");
+
+                            b1.Property<string>("SubmittedByEmail")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SubmittedByEmail");
+
+                            b1.Property<string>("SubmittedByFullName")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SubmittedByFullName");
+
+                            b1.Property<DateTimeOffset?>("SubmittedOn")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("SubmittedOn");
+
+                            b1.Property<DateOnly?>("SignificantChangeDate")
+                                .HasColumnType("date")
+                                .HasColumnName("SignificantChangeDate");
+
+                            b1.Property<bool?>("SignificantChangeAlreadyMade")
+                                .HasColumnType("bit")
+                                .HasColumnName("SignificantChangeAlreadyMade");
+
+                            b1.Property<bool?>("RequestAdmissionsVariation")
+                                .HasColumnType("bit")
+                                .HasColumnName("RequestAdmissionsVariation");
+
+                            b1.Property<string>("ProposedAdmissionsChanges")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ProposedAdmissionsChanges");
+
+                            b1.Property<string>("DraftAdmissionsArrangementsFileId")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("DraftAdmissionsArrangementsFileId");
+
+                            b1.Property<bool?>("NewSixthFormWithoutExternalPan")
+                                .HasColumnType("bit")
+                                .HasColumnName("NewSixthFormWithoutExternalPan");
+
+                            b1.Property<bool?>("ThreeWeekConsultationCompleted")
+                                .HasColumnType("bit")
+                                .HasColumnName("ThreeWeekConsultationCompleted");
+
+                            b1.Property<DateOnly?>("ConsultationStartDate")
+                                .HasColumnType("date")
+                                .HasColumnName("ConsultationStartDate");
+
+                            b1.Property<DateOnly?>("ConsultationEndDate")
+                                .HasColumnType("date")
+                                .HasColumnName("ConsultationEndDate");
+
+                            b1.Property<string>("ConsultationOutcomesSummary")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ConsultationOutcomesSummary");
+
+                            b1.Property<string>("ConsultationEvidenceFileId")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ConsultationEvidenceFileId");
+
+                            b1.Property<bool?>("LocalAuthorityRaisedAnyObjections")
+                                .HasColumnType("bit")
+                                .HasColumnName("LocalAuthorityRaisedAnyObjections");
+
+                            b1.Property<string>("LocalAuthorityObjections")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("LocalAuthorityObjections");
+
+                            b1.Property<string>("NoLocalAuthorityObjectionsEvidenceFileId")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("NoLocalAuthorityObjectionsEvidenceFileId");
+
+                            b1.Property<bool?>("ReligiousBodyConsentRequired")
+                                .HasColumnType("bit")
+                                .HasColumnName("ReligiousBodyConsentRequired");
+
+                            b1.Property<bool?>("ReligiousBodyConsentSecured")
+                                .HasColumnType("bit")
+                                .HasColumnName("ReligiousBodyConsentSecured");
+
+                            b1.Property<string>("ReligiousBodyConsentSecuredEvidenceFileId")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ReligiousBodyConsentSecuredEvidenceFileId");
+
+                            b1.Property<string>("ReligiousBodyConsentNotSecuredReason")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ReligiousBodyConsentNotSecuredReason");
+
+                            b1.Property<string>("RemovingSixthForm")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("RemovingSixthForm");
+
+                            b1.Property<string>("SpecialistBaseParentalEngagement")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseParentalEngagement");
+
+                            b1.Property<bool?>("InspectionInLastTwoMonths")
+                                .HasColumnType("bit")
+                                .HasColumnName("InspectionInLastTwoMonths");
+
+                            b1.Property<string>("OfstedOutcomeIfKnown")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("OfstedOutcomeIfKnown");
+
+                            b1.Property<bool?>("ChangeImpactSenProvision")
+                                .HasColumnType("bit")
+                                .HasColumnName("ChangeImpactSenProvision");
+
+                            b1.Property<string>("SenProvision")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SenProvision");
+
+                            b1.Property<string>("SignificantChangeDescriptionAndRationale")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SignificantChangeDescriptionAndRationale");
+
+                            b1.Property<string>("SpecialistBaseCurriculumOffer")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseCurriculumOffer");
+
+                            b1.Property<string>("SpecialistBasePupilOutcomesAndProgress")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBasePupilOutcomesAndProgress");
+
+                            b1.Property<string>("LocalAreaSendPlanIntegration")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("LocalAreaSendPlanIntegration");
+
+                            b1.Property<string>("SatelliteSiteChangeType")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteChangeType");
+
+                            b1.Property<string>("AdmissionAndCurriculumArrangements")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("AdmissionAndCurriculumArrangements");
+
+                            b1.Property<string>("PhysicalCharacteristicsAndUseOfFacilities")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("PhysicalCharacteristicsAndUseOfFacilities");
+
+                            b1.Property<string>("GovernanceAndLeadership")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("GovernanceAndLeadership");
+
+                            b1.Property<bool?>("SatelliteSiteUsedForSpecialSchoolProvision")
+                                .HasColumnType("bit")
+                                .HasColumnName("SatelliteSiteUsedForSpecialSchoolProvision");
+
+                            b1.Property<string>("SpecialSchoolSatelliteProvisionDetails")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialSchoolSatelliteProvisionDetails");
+
+                            b1.Property<string>("SpecialistBaseChangeType")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseChangeType");
+
+                            b1.Property<string>("LocalAuthorityPlacements")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("LocalAuthorityPlacements");
+
+                            b1.Property<string>("IntegrationWithSchoolCommunity")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("IntegrationWithSchoolCommunity");
+
+                            b1.Property<string>("LargeSpecialistBaseJustification")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("LargeSpecialistBaseJustification");
+
+                            b1.Property<bool?>("EligibleForInterventionMeasures")
+                                .HasColumnType("bit")
+                                .HasColumnName("EligibleForInterventionMeasures");
+
+                            b1.Property<string>("EligibleForInterventionMeasuresReason")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("EligibleForInterventionMeasuresReason");
+
+                            b1.Property<bool?>("ContinueMeetIndependentSchoolStandards")
+                                .HasColumnType("bit")
+                                .HasColumnName("ContinueMeetIndependentSchoolStandards");
+
+                            b1.Property<string>("NotMeetIndependentSchoolStandardsReason")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("NotMeetIndependentSchoolStandardsReason");
+
+                            b1.Property<bool?>("ContinueComplyWithFireSafetyOrder")
+                                .HasColumnType("bit")
+                                .HasColumnName("ContinueComplyWithFireSafetyOrder");
+
+                            b1.Property<string>("NotComplyWithFireSafetyOrderReason")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("NotComplyWithFireSafetyOrderReason");
+
+                            b1.Property<string>("SenMainstreamPupilPlaceChangeType")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SenMainstreamPupilPlaceChangeType");
+
+                            b1.Property<bool?>("PublicSectorEqualityDutyStatement")
+                                .HasColumnType("bit")
+                                .HasColumnName("PublicSectorEqualityDutyStatement");
+
+                            b1.Property<string>("PsedImpactMitigation")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("PsedImpactMitigation");
+
+                            b1.Property<string>("PupilEquityConsiderations")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("PupilEquityConsiderations");
+
+                            b1.Property<bool?>("LandTransactionProposalRequired")
+                                .HasColumnType("bit")
+                                .HasColumnName("LandTransactionProposalRequired");
+
+                            b1.Property<bool?>("LandTransactionProposalSubmitted")
+                                .HasColumnType("bit")
+                                .HasColumnName("LandTransactionProposalSubmitted");
+
+                            b1.Property<string>("LandTransactionProposalNotSubmittedReason")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("LandTransactionProposalNotSubmittedReason");
+
+                            b1.Property<bool?>("PlanningPermissionRequired")
+                                .HasColumnType("bit")
+                                .HasColumnName("PlanningPermissionRequired");
+
+                            b1.Property<bool?>("PlanningPermissionObtained")
+                                .HasColumnType("bit")
+                                .HasColumnName("PlanningPermissionObtained");
+
+                            b1.Property<string>("PlanningPermissionNotObtainedReason")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("PlanningPermissionNotObtainedReason");
+
+                            b1.Property<bool?>("FundingRequired")
+                                .HasColumnType("bit")
+                                .HasColumnName("FundingRequired");
+
+                            b1.Property<bool?>("FundingSecured")
+                                .HasColumnType("bit")
+                                .HasColumnName("FundingSecured");
+
+                            b1.Property<string>("FundingDetails")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("FundingDetails");
+
                             b1.HasKey("SignificantChangeProjectId");
 
                             b1.ToTable("SignificantChangeProject", "academisation");
