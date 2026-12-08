@@ -36,12 +36,12 @@ namespace Dfe.Academies.Academisation.Service.CommandValidations
 			RuleFor(x => x.SubmittedByEmail).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.SubmittedByFullName).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.ProposedAdmissionsChanges).MaximumLength(MaxOptionalTextLength);
-			RuleFor(x => x.DraftAdmissionsArrangementsFileId).MaximumLength(MaxOptionalTextLength);
+			RuleForEach(x => x.DraftAdmissionsArrangementsFileIds).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.ConsultationOutcomesSummary).MaximumLength(MaxOptionalTextLength);
-			RuleFor(x => x.ConsultationEvidenceFileId).MaximumLength(MaxOptionalTextLength);
+			RuleForEach(x => x.ConsultationEvidenceFileIds).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.LocalAuthorityObjections).MaximumLength(MaxOptionalTextLength);
-			RuleFor(x => x.NoLocalAuthorityObjectionsEvidenceFileId).MaximumLength(MaxOptionalTextLength);
-			RuleFor(x => x.ReligiousBodyConsentSecuredEvidenceFileId).MaximumLength(MaxOptionalTextLength);
+			RuleForEach(x => x.NoLocalAuthorityObjectionsEvidenceFileIds).MaximumLength(MaxOptionalTextLength);
+			RuleForEach(x => x.ReligiousBodyConsentSecuredEvidenceFileIds).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.ReligiousBodyConsentNotSecuredReason).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.RemovingSixthForm).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.SpecialistBaseParentalEngagement).MaximumLength(MaxOptionalTextLength);
@@ -65,6 +65,7 @@ namespace Dfe.Academies.Academisation.Service.CommandValidations
 			RuleFor(x => x.NotComplyWithFireSafetyOrderReason).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.SenMainstreamPupilPlaceChangeType).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.PsedImpactMitigation).MaximumLength(MaxOptionalTextLength);
+			RuleFor(x => x.PublicSectorEqualityDutyStatement).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.PupilEquityConsiderations).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.LandTransactionProposalNotSubmittedReason).MaximumLength(MaxOptionalTextLength);
 			RuleFor(x => x.PlanningPermissionNotObtainedReason).MaximumLength(MaxOptionalTextLength);

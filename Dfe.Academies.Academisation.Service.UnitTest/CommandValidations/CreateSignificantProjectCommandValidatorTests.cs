@@ -131,5 +131,56 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.CommandValidations
 			result.ShouldHaveValidationErrorFor(x => x.FundingDetails)
 				.WithErrorMessage("The length of 'Funding Details' must be 2000 characters or fewer. You entered 2001 characters.");
 		}
+
+		public static TheoryData<string[]?> FileIdScenarios => new()
+		{
+			null,
+			Array.Empty<string>(),
+			new[] { "file-1" },
+			new[] { "file-1", "file-2", "file-3" }
+		};
+
+		[Theory]
+		[MemberData(nameof(FileIdScenarios))]
+		public async Task FileIds_WhenNullEmptySingleOrMultiple_ShouldNotHaveValidationError(string[]? fileIds)
+		{
+			var command = new CreateSignificantProjectCommand(123456, 1, "Sponsored", "12345678", "SC-1", "SC_1")
+			{
+				DraftAdmissionsArrangementsFileIds = fileIds?.ToList(),
+				ConsultationEvidenceFileIds = fileIds?.ToList(),
+				NoLocalAuthorityObjectionsEvidenceFileIds = fileIds?.ToList(),
+				ReligiousBodyConsentSecuredEvidenceFileIds = fileIds?.ToList()
+			};
+
+			var result = await _validator.TestValidateAsync(command);
+
+			result.ShouldNotHaveAnyValidationErrors();
+		}
+
+		[Fact]
+		public async Task FileIds_WhenAnyItemLongerThan2000Characters_ShouldHaveValidationError()
+		{
+			var command = new CreateSignificantProjectCommand(123456, 1, "Sponsored", "12345678", "SC-1", "SC_1")
+			{
+				ConsultationEvidenceFileIds = ["file-1", new string('a', 2001)]
+			};
+
+			var result = await _validator.TestValidateAsync(command);
+
+			result.ShouldHaveValidationErrorFor(x => x.ConsultationEvidenceFileIds);
+		}
+
+		[Fact]
+		public async Task PublicSectorEqualityDutyStatement_WhenLongerThan2000Characters_ShouldHaveValidationError()
+		{
+			var command = new CreateSignificantProjectCommand(123456, 1, "Sponsored", "12345678", "SC-1", "SC_1")
+			{
+				PublicSectorEqualityDutyStatement = new string('a', 2001)
+			};
+
+			var result = await _validator.TestValidateAsync(command);
+
+			result.ShouldHaveValidationErrorFor(x => x.PublicSectorEqualityDutyStatement);
+		}
 	}
 }

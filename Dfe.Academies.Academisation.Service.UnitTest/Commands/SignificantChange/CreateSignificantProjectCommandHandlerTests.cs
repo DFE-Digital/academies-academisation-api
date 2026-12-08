@@ -124,6 +124,63 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 		}
 
 		[Fact]
+		public async Task Handle_FileIdListsAndPsedStatement_AreMappedToTrustApplication()
+		{
+			SignificantChangeProject? persisted = null;
+			_mockSignificantChangeProjectRepository
+				.Setup(x => x.Insert(It.IsAny<SignificantChangeProject>()))
+				.Callback<SignificantChangeProject>(p => persisted = p);
+
+			var handler = CreateHandler();
+			var request = CreateValidCommand() with
+			{
+				DraftAdmissionsArrangementsFileIds = ["draft-1", "draft-2"],
+				ConsultationEvidenceFileIds = ["consultation-1"],
+				NoLocalAuthorityObjectionsEvidenceFileIds = [],
+				ReligiousBodyConsentSecuredEvidenceFileIds = ["religious-1", "religious-2", "religious-3"],
+				PublicSectorEqualityDutyStatement = "impactsNotDisproportionateOnBalance"
+			};
+
+			await handler.Handle(request, default);
+
+			persisted.Should().NotBeNull();
+			var trustApplication = persisted!.TrustApplication;
+			trustApplication.DraftAdmissionsArrangementsFileIds.Should().Equal("draft-1", "draft-2");
+			trustApplication.ConsultationEvidenceFileIds.Should().Equal("consultation-1");
+			trustApplication.NoLocalAuthorityObjectionsEvidenceFileIds.Should().BeEmpty();
+			trustApplication.ReligiousBodyConsentSecuredEvidenceFileIds.Should().Equal("religious-1", "religious-2", "religious-3");
+			trustApplication.PublicSectorEqualityDutyStatement.Should().Be("impactsNotDisproportionateOnBalance");
+		}
+
+		[Fact]
+		public async Task Handle_NullFileIdLists_AreMappedAsNull()
+		{
+			SignificantChangeProject? persisted = null;
+			_mockSignificantChangeProjectRepository
+				.Setup(x => x.Insert(It.IsAny<SignificantChangeProject>()))
+				.Callback<SignificantChangeProject>(p => persisted = p);
+
+			var handler = CreateHandler();
+			var request = CreateValidCommand() with
+			{
+				DraftAdmissionsArrangementsFileIds = null,
+				ConsultationEvidenceFileIds = null,
+				NoLocalAuthorityObjectionsEvidenceFileIds = null,
+				ReligiousBodyConsentSecuredEvidenceFileIds = null,
+				PublicSectorEqualityDutyStatement = null
+			};
+
+			await handler.Handle(request, default);
+
+			persisted.Should().NotBeNull();
+			persisted!.TrustApplication.DraftAdmissionsArrangementsFileIds.Should().BeNull();
+			persisted.TrustApplication.ConsultationEvidenceFileIds.Should().BeNull();
+			persisted.TrustApplication.NoLocalAuthorityObjectionsEvidenceFileIds.Should().BeNull();
+			persisted.TrustApplication.ReligiousBodyConsentSecuredEvidenceFileIds.Should().BeNull();
+			persisted.TrustApplication.PublicSectorEqualityDutyStatement.Should().BeNull();
+		}
+
+		[Fact]
 		public async Task Handle_TrustNotFound_ReturnsValidationErrorAndDoesNotPersist()
 		{
 			_mockAcademiesQueryService.Setup(x => x.GetTrust(trustUkprn))

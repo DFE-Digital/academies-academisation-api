@@ -12,19 +12,19 @@ public class SignificantChangeTrustApplication
 	public bool? SignificantChangeAlreadyMade { get; set; }
 	public bool? RequestAdmissionsVariation { get; set; }
 	public string? ProposedAdmissionsChanges { get; set; }
-	public string? DraftAdmissionsArrangementsFileId { get; set; }
+	public List<string>? DraftAdmissionsArrangementsFileIds { get; set; }
 	public bool? NewSixthFormWithoutExternalPan { get; set; }
 	public bool? ThreeWeekConsultationCompleted { get; set; }
 	public DateOnly? ConsultationStartDate { get; set; }
 	public DateOnly? ConsultationEndDate { get; set; }
 	public string? ConsultationOutcomesSummary { get; set; }
-	public string? ConsultationEvidenceFileId { get; set; }
+	public List<string>? ConsultationEvidenceFileIds { get; set; }
 	public bool? LocalAuthorityRaisedAnyObjections { get; set; }
 	public string? LocalAuthorityObjections { get; set; }
-	public string? NoLocalAuthorityObjectionsEvidenceFileId { get; set; }
+	public List<string>? NoLocalAuthorityObjectionsEvidenceFileIds { get; set; }
 	public bool? ReligiousBodyConsentRequired { get; set; }
 	public bool? ReligiousBodyConsentSecured { get; set; }
-	public string? ReligiousBodyConsentSecuredEvidenceFileId { get; set; }
+	public List<string>? ReligiousBodyConsentSecuredEvidenceFileIds { get; set; }
 	public string? ReligiousBodyConsentNotSecuredReason { get; set; }
 	public string? RemovingSixthForm { get; set; }
 	public string? SpecialistBaseParentalEngagement { get; set; }
@@ -53,7 +53,7 @@ public class SignificantChangeTrustApplication
 	public bool? ContinueComplyWithFireSafetyOrder { get; set; }
 	public string? NotComplyWithFireSafetyOrderReason { get; set; }
 	public string? SenMainstreamPupilPlaceChangeType { get; set; }
-	public bool? PublicSectorEqualityDutyStatement { get; set; }
+	public string? PublicSectorEqualityDutyStatement { get; set; }
 	public string? PsedImpactMitigation { get; set; }
 	public string? PupilEquityConsiderations { get; set; }
 	public bool? LandTransactionProposalRequired { get; set; }

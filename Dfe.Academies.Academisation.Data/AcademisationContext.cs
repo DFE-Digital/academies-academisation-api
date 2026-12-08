@@ -1097,19 +1097,19 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 			trustApplication.Property(t => t.SignificantChangeAlreadyMade).HasColumnName("SignificantChangeAlreadyMade");
 			trustApplication.Property(t => t.RequestAdmissionsVariation).HasColumnName("RequestAdmissionsVariation");
 			trustApplication.Property(t => t.ProposedAdmissionsChanges).HasColumnName("ProposedAdmissionsChanges");
-			trustApplication.Property(t => t.DraftAdmissionsArrangementsFileId).HasColumnName("DraftAdmissionsArrangementsFileId");
+			trustApplication.Property(t => t.DraftAdmissionsArrangementsFileIds).HasColumnName("DraftAdmissionsArrangementsFileIds").HasConversion(new JsonStringListValueConverter(), new NullableStringListValueComparer());
 			trustApplication.Property(t => t.NewSixthFormWithoutExternalPan).HasColumnName("NewSixthFormWithoutExternalPan");
 			trustApplication.Property(t => t.ThreeWeekConsultationCompleted).HasColumnName("ThreeWeekConsultationCompleted");
 			trustApplication.Property(t => t.ConsultationStartDate).HasColumnName("ConsultationStartDate").HasColumnType("date");
 			trustApplication.Property(t => t.ConsultationEndDate).HasColumnName("ConsultationEndDate").HasColumnType("date");
 			trustApplication.Property(t => t.ConsultationOutcomesSummary).HasColumnName("ConsultationOutcomesSummary");
-			trustApplication.Property(t => t.ConsultationEvidenceFileId).HasColumnName("ConsultationEvidenceFileId");
+			trustApplication.Property(t => t.ConsultationEvidenceFileIds).HasColumnName("ConsultationEvidenceFileIds").HasConversion(new JsonStringListValueConverter(), new NullableStringListValueComparer());
 			trustApplication.Property(t => t.LocalAuthorityRaisedAnyObjections).HasColumnName("LocalAuthorityRaisedAnyObjections");
 			trustApplication.Property(t => t.LocalAuthorityObjections).HasColumnName("LocalAuthorityObjections");
-			trustApplication.Property(t => t.NoLocalAuthorityObjectionsEvidenceFileId).HasColumnName("NoLocalAuthorityObjectionsEvidenceFileId");
+			trustApplication.Property(t => t.NoLocalAuthorityObjectionsEvidenceFileIds).HasColumnName("NoLocalAuthorityObjectionsEvidenceFileIds").HasConversion(new JsonStringListValueConverter(), new NullableStringListValueComparer());
 			trustApplication.Property(t => t.ReligiousBodyConsentRequired).HasColumnName("ReligiousBodyConsentRequired");
 			trustApplication.Property(t => t.ReligiousBodyConsentSecured).HasColumnName("ReligiousBodyConsentSecured");
-			trustApplication.Property(t => t.ReligiousBodyConsentSecuredEvidenceFileId).HasColumnName("ReligiousBodyConsentSecuredEvidenceFileId");
+			trustApplication.Property(t => t.ReligiousBodyConsentSecuredEvidenceFileIds).HasColumnName("ReligiousBodyConsentSecuredEvidenceFileIds").HasConversion(new JsonStringListValueConverter(), new NullableStringListValueComparer());
 			trustApplication.Property(t => t.ReligiousBodyConsentNotSecuredReason).HasColumnName("ReligiousBodyConsentNotSecuredReason");
 			trustApplication.Property(t => t.RemovingSixthForm).HasColumnName("RemovingSixthForm");
 			trustApplication.Property(t => t.SpecialistBaseParentalEngagement).HasColumnName("SpecialistBaseParentalEngagement");
@@ -1151,6 +1151,20 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 			trustApplication.Property(t => t.FundingSecured).HasColumnName("FundingSecured");
 			trustApplication.Property(t => t.FundingDetails).HasColumnName("FundingDetails");
 		});
+	}
+}
+
+public class JsonStringListValueConverter() : ValueConverter<List<string>?, string?>(
+	v => v == null ? null : JsonSerializer.Serialize(v, (JsonSerializerOptions)null!),
+	v => v == null ? null : JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions)null!));
+
+public class NullableStringListValueComparer : ValueComparer<List<string>?>
+{
+	public NullableStringListValueComparer() : base(
+		(c1, c2) => c1 == null ? c2 == null : c2 != null && c1.SequenceEqual(c2),
+		c => c == null ? 0 : c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+		c => c == null ? null : c.ToList())
+	{
 	}
 }
 

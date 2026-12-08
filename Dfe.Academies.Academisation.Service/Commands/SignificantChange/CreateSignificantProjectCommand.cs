@@ -14,19 +14,19 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 		public bool? SignificantChangeAlreadyMade { get; init; }
 		public bool? RequestAdmissionsVariation { get; init; }
 		public string? ProposedAdmissionsChanges { get; init; }
-		public string? DraftAdmissionsArrangementsFileId { get; init; }
+		public List<string>? DraftAdmissionsArrangementsFileIds { get; init; }
 		public bool? NewSixthFormWithoutExternalPan { get; init; }
 		public bool? ThreeWeekConsultationCompleted { get; init; }
 		public DateOnly? ConsultationStartDate { get; init; }
 		public DateOnly? ConsultationEndDate { get; init; }
 		public string? ConsultationOutcomesSummary { get; init; }
-		public string? ConsultationEvidenceFileId { get; init; }
+		public List<string>? ConsultationEvidenceFileIds { get; init; }
 		public bool? LocalAuthorityRaisedAnyObjections { get; init; }
 		public string? LocalAuthorityObjections { get; init; }
-		public string? NoLocalAuthorityObjectionsEvidenceFileId { get; init; }
+		public List<string>? NoLocalAuthorityObjectionsEvidenceFileIds { get; init; }
 		public bool? ReligiousBodyConsentRequired { get; init; }
 		public bool? ReligiousBodyConsentSecured { get; init; }
-		public string? ReligiousBodyConsentSecuredEvidenceFileId { get; init; }
+		public List<string>? ReligiousBodyConsentSecuredEvidenceFileIds { get; init; }
 		public string? ReligiousBodyConsentNotSecuredReason { get; init; }
 		public string? RemovingSixthForm { get; init; }
 		public string? SpecialistBaseParentalEngagement { get; init; }
@@ -55,7 +55,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 		public bool? ContinueComplyWithFireSafetyOrder { get; init; }
 		public string? NotComplyWithFireSafetyOrderReason { get; init; }
 		public string? SenMainstreamPupilPlaceChangeType { get; init; }
-		public bool? PublicSectorEqualityDutyStatement { get; init; }
+		public string? PublicSectorEqualityDutyStatement { get; init; }
 		public string? PsedImpactMitigation { get; init; }
 		public string? PupilEquityConsiderations { get; init; }
 		public bool? LandTransactionProposalRequired { get; init; }
