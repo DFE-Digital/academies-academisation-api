@@ -2770,6 +2770,18 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SpecialSchoolSatelliteConsiderationsSupportingEvidence");
 
+                            b1.Property<string>("SpecialistBaseConsiderationsAdditionalInformation")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseConsiderationsAdditionalInformation");
+
+                            b1.Property<string>("SpecialistBaseConsiderationsMeetRequirements")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseConsiderationsMeetRequirements");
+
+                            b1.Property<string>("SpecialistBaseConsiderationsSupportingEvidence")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseConsiderationsSupportingEvidence");
+
                             b1.Property<string>("StakeholderObjectionsDetails")
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("StakeholderObjectionsDetails");
