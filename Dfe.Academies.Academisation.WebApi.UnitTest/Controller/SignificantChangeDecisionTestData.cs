@@ -75,7 +75,7 @@ public static class SignificantChangeDecisionTestData
 				(project, status) => project.MainstreamSchoolSatelliteConsiderations = new() { Status = status },
 				(project, status) => project.TrustExperienceAndGovernance = new() { Status = status },
 				(project, status) => project.ImpactOnSenProvision = new() { Status = status },
-				(project, status) => project.AcademyPerformanceConcerns = new() { Status = status }
+				(project, status) => project.AcademyPerformanceConcerns = new() { Status = status },
 				(project, status) => project.SpecialistBaseConsiderations = new() { Status = status }
 			];
 			var data = new TheoryData<Action<SignificantChangeProjectGetByIdResponse, string>, SignificantChangeTaskStatus>();
