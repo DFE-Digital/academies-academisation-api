@@ -15,5 +15,6 @@
 		public string? LocalAuthorityName { get; set; }
 		public string? RegionName { get; set; }
 		public string? CompaniesHouseNumber { get; set; }
+		public string? SignificantChangeSubtype { get; set; }
 	}
 }

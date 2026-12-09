@@ -77,7 +77,12 @@ public class SignificantChangeProjectDetails
 	public YesNoNotApplicableAnswer? ImpactOnSenProvisionImprovesProvision { get; set; }
 	public string? ImpactOnSenProvisionAdditionalInformation { get; set; }
 	public string? ImpactOnSenProvisionSupportingEvidence { get; set; }
+	public SignificantChangeSubtype? Subtype { get; set; }
 
+	public SignificantChangeTaskStatus GetSubtypeTaskStatus()
+		=> Subtype.HasValue && Enum.IsDefined(Subtype.Value)
+			? SignificantChangeTaskStatus.Completed
+			: SignificantChangeTaskStatus.NotStarted;
 
 	public SignificantChangeTaskStatus GetSatelliteSiteArrangementTaskStatus()
 	{

@@ -1043,6 +1043,51 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
         }
 
         [Fact]
+        public async Task SetSubtype_ReturnsOk_AndUsesRouteId_WhenCommandIsSuccessful()
+        {
+            _mockMediator
+                .Setup(m => m.Send(It.IsAny<SetSignificantChangeSubtypeCommand>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new CommandSuccessResult());
+
+            var result = await _controller.SetSignificantChangeSubtype(
+                100, new SetSignificantChangeSubtypePublicCommand(SignificantChangeSubtype.AddSatelliteSite));
+
+            result.Should().BeOfType<OkResult>();
+            _mockMediator.Verify(m => m.Send(
+                It.Is<SetSignificantChangeSubtypeCommand>(c =>
+                    c.Id == 100 && c.Subtype == SignificantChangeSubtype.AddSatelliteSite),
+                It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task SetSubtype_ReturnsNotFound_WhenProjectDoesNotExist()
+        {
+            _mockMediator
+                .Setup(m => m.Send(It.IsAny<SetSignificantChangeSubtypeCommand>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new NotFoundCommandResult());
+
+            var result = await _controller.SetSignificantChangeSubtype(
+                100, new SetSignificantChangeSubtypePublicCommand(SignificantChangeSubtype.AddSatelliteSite));
+
+            result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Fact]
+        public async Task SetSubtype_ReturnsBadRequest_WhenValidationFails()
+        {
+            var validationErrors = new[] { new ValidationError("Subtype", "Select a subtype") };
+            _mockMediator
+                .Setup(m => m.Send(It.IsAny<SetSignificantChangeSubtypeCommand>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new CommandValidationErrorResult(validationErrors));
+
+            var result = await _controller.SetSignificantChangeSubtype(
+                100, new SetSignificantChangeSubtypePublicCommand(null));
+
+            result.Should().BeOfType<BadRequestObjectResult>()
+                .Which.Value.Should().BeEquivalentTo(validationErrors);
+        }
+
+        [Fact]
         public async Task SetLandTransaction_ReturnsNotFound_WhenProjectDoesNotExist()
         {
             var request = new SetSignificantChangeLandTransactionPublicCommand(

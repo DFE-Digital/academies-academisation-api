@@ -232,7 +232,11 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.ImpactOnSenProvisionSupportingEvidence,
 				options => options.MapFrom(source => source.Details.ImpactOnSenProvisionSupportingEvidence))
 			.ForMember(destination => destination.ImpactOnSenProvisionTaskStatus,
-				options => options.MapFrom(source => source.Details.GetImpactOnSenProvisionTaskStatus().ToString()));
+				options => options.MapFrom(source => source.Details.GetImpactOnSenProvisionTaskStatus().ToString()))
+			.ForMember(destination => destination.Subtype,
+				options => options.MapFrom(source => source.Details.Subtype))
+			.ForMember(destination => destination.SubtypeTaskStatus,
+				options => options.MapFrom(source => source.Details.GetSubtypeTaskStatus().ToString()));
 
 
 		CreateMap<SignificantChangeProjectDto, SignificantChangeConsultationDurationResponse>()
@@ -400,6 +404,10 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.ImpactOnSenProvisionTaskStatus));
 
+		CreateMap<SignificantChangeProjectDto, SignificantChangeSubtypeResponse>()
+			.ForMember(destination => destination.Status,
+				options => options.MapFrom(source => source.SubtypeTaskStatus));
+
 		CreateMap<SignificantChangeProjectDto, SignificantChangeAdmissionVariationResponse>()
 			.ForMember(destination => destination.AdmissionsVariationRequired,
 				options => options.MapFrom(source => source.AdmissionsVariationRequired))
@@ -421,6 +429,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.AdmissionsVariationTaskStatus));
 
 		CreateMap<SignificantChangeProjectDto, SignificantChangeProjectSearchResponse>()
+			.ForMember(destination => destination.SignificantChangeSubtype,
+				options => options.MapFrom(source => source.Subtype.HasValue ? source.Subtype.Value.ToString() : string.Empty))
 			.ForMember(destination => destination.ApplicationId,
 				options => options.MapFrom(source => source.ApplicationId ?? string.Empty))
 			.ForMember(destination => destination.ApplicationReference,
@@ -482,6 +492,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.LocalSenPlans,
 				options => options.MapFrom(source => source))
 			.ForMember(destination => destination.ImpactOnSenProvision,
+				options => options.MapFrom(source => source))
+			.ForMember(destination => destination.Subtype,
 				options => options.MapFrom(source => source));
 	}
 }
