@@ -355,6 +355,14 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 			SetProjectTier();
 		}
 
+		public void SetAcademyPerformanceConcerns(YesNoNotApplicableAnswer? answer, string? additionalInformation, string? supportingEvidence)
+		{
+			Details.AcademyPerformanceConcernsAnswer = answer;
+			Details.AcademyPerformanceConcernsAdditionalInformation = answer is YesNoNotApplicableAnswer.Yes ? additionalInformation : null;
+			Details.AcademyPerformanceConcernsSupportingEvidence = supportingEvidence;
+			SetProjectTier();
+		}
+
 		public void SetProjectTier()
 		{
 			if (Tier == 3) return;
@@ -394,7 +402,8 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 				|| HasSpecialistBaseConsiderationsNotMetRequirements()
 				|| HasTrustExperienceAndGovernanceNotMetRequirements()
 				|| HasLocalSenPlansConflict()
-				|| SenProvisionNotImproved();
+				|| SenProvisionNotImproved()
+				|| HasAcademyPerformanceConcerns();
 		}
 
 		private bool HasAdmissionsVariationTierTwoCombination()
@@ -475,5 +484,8 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 
 		private bool SenProvisionNotImproved()
 			=> Details.ImpactOnSenProvisionImprovesProvision == YesNoNotApplicableAnswer.No;
+
+		private bool HasAcademyPerformanceConcerns()
+			=> Details.AcademyPerformanceConcernsAnswer == YesNoNotApplicableAnswer.Yes;
 	}
 }

@@ -129,5 +129,9 @@ public class SignificantChangeProjectDto
 	public string? ImpactOnSenProvisionAdditionalInformation { get; set; }
 	public string? ImpactOnSenProvisionSupportingEvidence { get; set; }
 	public string ImpactOnSenProvisionTaskStatus { get; set; } = string.Empty;
+	public YesNoNotApplicableAnswer? AcademyPerformanceConcernsAnswer { get; set; }
+	public string? AcademyPerformanceConcernsAdditionalInformation { get; set; }
+	public string? AcademyPerformanceConcernsSupportingEvidence { get; set; }
+	public string AcademyPerformanceConcernsTaskStatus { get; set; } = string.Empty;
 
 }

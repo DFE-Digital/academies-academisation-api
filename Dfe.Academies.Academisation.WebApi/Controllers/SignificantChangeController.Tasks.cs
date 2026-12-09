@@ -620,5 +620,33 @@ namespace Dfe.Academies.Academisation.WebApi.Controllers
 				_ => throw new NotImplementedException()
 			};
 		}
+
+		/// <summary>Updates whether there are existing academy performance concerns that would make it a risk to increase SEN pupil places for a significant change project.</summary>
+		[HttpPut("{id:int}/AcademyPerformanceConcerns", Name = "SetSignificantChangeAcademyPerformanceConcerns")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult> SetSignificantChangeAcademyPerformanceConcerns(
+			int id,
+			[FromBody] SetSignificantChangeAcademyPerformanceConcernsPublicCommand request,
+			CancellationToken cancellationToken)
+		{
+			var command = new SetSignificantChangeAcademyPerformanceConcernsCommand(
+				id,
+				request.Answer,
+				request.AdditionalInformation,
+				request.SupportingEvidenceSharepointLink);
+
+			CommandResult result = await _mediator.Send(command, cancellationToken);
+
+			return result switch
+			{
+				CommandSuccessResult => Ok(),
+				NotFoundCommandResult => NotFound(),
+				CommandValidationErrorResult validationErrorResult =>
+					BadRequest(validationErrorResult.ValidationErrors),
+				_ => throw new NotImplementedException()
+			};
+		}
 	}
 }
