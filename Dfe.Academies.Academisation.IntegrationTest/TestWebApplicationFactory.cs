@@ -121,6 +121,7 @@ public class TestWebApplicationFactory : WebApplicationFactory<WebApi.Program>
 		project.SetTrustExperienceAndGovernance(YesNoNotApplicableAnswer.NotApplicable, null, null);
 		project.SetLocalSenPlans(YesNoNotApplicableAnswer.NotApplicable, null, null);
 		project.SetImpactOnSenProvision(YesNoNotApplicableAnswer.NotApplicable, null, null);
+		project.SetAcademyPerformanceConcerns(YesNoNotApplicableAnswer.NotApplicable, null, null);
 		project.SetSubtype(SignificantChangeSubtype.AddSatelliteSite);
 
 		Context.Add(project);

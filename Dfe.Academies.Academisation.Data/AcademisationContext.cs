@@ -1088,6 +1088,9 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 			details.Property(d => d.ImpactOnSenProvisionImprovesProvision).HasConversion<string>().HasColumnName("ImpactOnSenProvisionImprovesProvision");
 			details.Property(d => d.ImpactOnSenProvisionAdditionalInformation).HasColumnName("ImpactOnSenProvisionAdditionalInformation");
 			details.Property(d => d.ImpactOnSenProvisionSupportingEvidence).HasColumnName("ImpactOnSenProvisionSupportingEvidence");
+			details.Property(d => d.AcademyPerformanceConcernsAnswer).HasConversion<string>().HasColumnName("AcademyPerformanceConcernsAnswer");
+			details.Property(d => d.AcademyPerformanceConcernsAdditionalInformation).HasColumnName("AcademyPerformanceConcernsAdditionalInformation");
+			details.Property(d => d.AcademyPerformanceConcernsSupportingEvidence).HasColumnName("AcademyPerformanceConcernsSupportingEvidence");
 			details.Property(d => d.Subtype).HasConversion<string>().HasColumnName("Subtype");
 		});
 	}

@@ -77,6 +77,9 @@ public class SignificantChangeProjectDetails
 	public YesNoNotApplicableAnswer? ImpactOnSenProvisionImprovesProvision { get; set; }
 	public string? ImpactOnSenProvisionAdditionalInformation { get; set; }
 	public string? ImpactOnSenProvisionSupportingEvidence { get; set; }
+	public YesNoNotApplicableAnswer? AcademyPerformanceConcernsAnswer { get; set; }
+	public string? AcademyPerformanceConcernsAdditionalInformation { get; set; }
+	public string? AcademyPerformanceConcernsSupportingEvidence { get; set; }
 	public SignificantChangeSubtype? Subtype { get; set; }
 
 
@@ -412,6 +415,18 @@ public class SignificantChangeProjectDetails
 
 		if (ImpactOnSenProvisionImprovesProvision == YesNoNotApplicableAnswer.No
 		    && string.IsNullOrWhiteSpace(ImpactOnSenProvisionAdditionalInformation))
+			return SignificantChangeTaskStatus.InProgress;
+
+		return SignificantChangeTaskStatus.Completed;
+	}
+
+	public SignificantChangeTaskStatus GetAcademyPerformanceConcernsTaskStatus()
+	{
+		if (!AcademyPerformanceConcernsAnswer.HasValue)
+			return SignificantChangeTaskStatus.NotStarted;
+
+		if (AcademyPerformanceConcernsAnswer == YesNoNotApplicableAnswer.Yes
+		    && string.IsNullOrWhiteSpace(AcademyPerformanceConcernsAdditionalInformation))
 			return SignificantChangeTaskStatus.InProgress;
 
 		return SignificantChangeTaskStatus.Completed;
