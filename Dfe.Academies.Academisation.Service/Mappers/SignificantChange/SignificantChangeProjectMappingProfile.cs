@@ -242,9 +242,7 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.ImpactOnSenProvisionTaskStatus,
 				options => options.MapFrom(source => source.Details.GetImpactOnSenProvisionTaskStatus().ToString()))
 			.ForMember(destination => destination.Subtype,
-				options => options.MapFrom(source => source.Details.Subtype))
-			.ForMember(destination => destination.SubtypeTaskStatus,
-				options => options.MapFrom(source => source.Details.GetSubtypeTaskStatus().ToString()));
+				options => options.MapFrom(source => source.Details.Subtype));
 
 
 		CreateMap<SignificantChangeProjectDto, SignificantChangeConsultationDurationResponse>()
@@ -422,10 +420,6 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.ImpactOnSenProvisionTaskStatus));
 
-		CreateMap<SignificantChangeProjectDto, SignificantChangeSubtypeResponse>()
-			.ForMember(destination => destination.Status,
-				options => options.MapFrom(source => source.SubtypeTaskStatus));
-
 		CreateMap<SignificantChangeProjectDto, SignificantChangeAdmissionVariationResponse>()
 			.ForMember(destination => destination.AdmissionsVariationRequired,
 				options => options.MapFrom(source => source.AdmissionsVariationRequired))
@@ -512,8 +506,6 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.LocalSenPlans,
 				options => options.MapFrom(source => source))
 			.ForMember(destination => destination.ImpactOnSenProvision,
-				options => options.MapFrom(source => source))
-			.ForMember(destination => destination.Subtype,
 				options => options.MapFrom(source => source));
 	}
 }

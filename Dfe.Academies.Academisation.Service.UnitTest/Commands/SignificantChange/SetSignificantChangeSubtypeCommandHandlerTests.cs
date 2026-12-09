@@ -67,7 +67,6 @@ public class SetSignificantChangeSubtypeCommandHandlerTests
 
 		result.Should().BeOfType<CommandSuccessResult>();
 		project.Details.Subtype.Should().Be(SignificantChangeSubtype.RemoveBoardingProvision);
-		project.Details.GetSubtypeTaskStatus().Should().Be(SignificantChangeTaskStatus.Completed);
 		_repositoryMock.Verify(x => x.Update(project), Times.Once);
 		unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 	}

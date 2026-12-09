@@ -28,7 +28,6 @@ public class SignificantChangeProjectGetByIdResponse : SignificantChangeProjectS
 	public SignificantChangeTrustExperienceAndGovernanceResponse TrustExperienceAndGovernance { get; set; } = new();
 	public SignificantChangeLocalSenPlansResponse LocalSenPlans { get; set; } = new();
 	public SignificantChangeImpactOnSenProvisionResponse ImpactOnSenProvision { get; set; } = new();
-	public SignificantChangeSubtypeResponse Subtype { get; set; } = new();
 	public Decision? Decision { get; set; }
 	public DateTime? DecisionDate { get; set; }
 
@@ -58,7 +57,6 @@ public class SignificantChangeProjectGetByIdResponse : SignificantChangeProjectS
 		&& SpecialistBaseConsiderations.Status == completeText
 		&& TrustExperienceAndGovernance.Status == completeText
 		&& LocalSenPlans.Status == completeText
-		&& ImpactOnSenProvision.Status == completeText
-		&& Subtype.Status == completeText;
+		&& ImpactOnSenProvision.Status == completeText;
     }
 }

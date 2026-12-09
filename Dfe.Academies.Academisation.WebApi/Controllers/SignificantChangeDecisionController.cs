@@ -112,6 +112,11 @@ namespace Dfe.Academies.Academisation.WebApi.Controllers
                 return new BadRequestObjectResult("Project must have an assigned user");
 			}
 
+            if (string.IsNullOrEmpty(sigChangeProject.SignificantChangeSubtype))
+            {
+                return new BadRequestObjectResult("Project must have a subtype set");
+            }
+
             return null;
         }
 

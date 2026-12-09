@@ -620,29 +620,5 @@ namespace Dfe.Academies.Academisation.WebApi.Controllers
 				_ => throw new NotImplementedException()
 			};
 		}
-
-		/// <summary>Sets the subtype that best describes the significant change.</summary>
-		[HttpPut("{id:int}/Subtype", Name = "SetSignificantChangeSubtype")]
-		[ProducesResponseType(StatusCodes.Status200OK)]
-		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		[ProducesResponseType(StatusCodes.Status404NotFound)]
-		public async Task<ActionResult> SetSignificantChangeSubtype(
-			int id,
-			[FromBody] SetSignificantChangeSubtypePublicCommand request,
-			CancellationToken cancellationToken = default)
-		{
-			var command = new SetSignificantChangeSubtypeCommand(id, request.Subtype);
-
-			CommandResult result = await _mediator.Send(command, cancellationToken);
-
-			return result switch
-			{
-				CommandSuccessResult => Ok(),
-				NotFoundCommandResult => NotFound(),
-				CommandValidationErrorResult validationErrorResult =>
-					BadRequest(validationErrorResult.ValidationErrors),
-				_ => throw new NotImplementedException()
-			};
-		}
 	}
 }

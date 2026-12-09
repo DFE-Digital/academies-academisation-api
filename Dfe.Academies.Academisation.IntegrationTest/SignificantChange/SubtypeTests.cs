@@ -42,8 +42,7 @@ public class SubtypeTests(TestWebApplicationFactory factory) : IClassFixture<Tes
 		var (statusCode, result) = await client.GetDeserialized<SignificantChangeProjectGetByIdResponse>($"/significant-change/{project.Id}");
 		Assert.Equal(HttpStatusCode.OK, statusCode);
 		Assert.NotNull(result);
-		Assert.Equal(subtype, result.Subtype.Subtype);
-		Assert.Equal(nameof(SignificantChangeTaskStatus.Completed), result.Subtype.Status);
+		Assert.Equal(subtype.ToString(), result.SignificantChangeSubtype);
 	}
 
 		[Fact]

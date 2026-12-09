@@ -1,4 +1,5 @@
 ﻿using System;
+using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 using Dfe.Academies.Academisation.IService.ServiceModels.SignificantChange;
 using Xunit;
@@ -43,7 +44,7 @@ public static class SignificantChangeDecisionTestData
 			TrustExperienceAndGovernance = new() { Status = completed },
 			LocalSenPlans = new() { Status = completed },
 			ImpactOnSenProvision = new() { Status = completed },
-			Subtype = new() { Status = completed }
+			SignificantChangeSubtype = nameof(SignificantChangeSubtype.AddSatelliteSite)
 		};
 	}
 
@@ -75,8 +76,7 @@ public static class SignificantChangeDecisionTestData
 				(project, status) => project.MainstreamSchoolSatelliteConsiderations = new() { Status = status },
 				(project, status) => project.TrustExperienceAndGovernance = new() { Status = status },
 				(project, status) => project.ImpactOnSenProvision = new() { Status = status },
-				(project, status) => project.SpecialistBaseConsiderations = new() { Status = status },
-				(project, status) => project.Subtype = new() { Status = status }
+				(project, status) => project.SpecialistBaseConsiderations = new() { Status = status }
 			];
 			var data = new TheoryData<Action<SignificantChangeProjectGetByIdResponse, string>, SignificantChangeTaskStatus>();
 			foreach (var setTaskStatus in setTaskStatuses)

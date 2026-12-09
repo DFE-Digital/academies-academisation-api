@@ -1083,15 +1083,14 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 		}
 
 		[Fact]
-		public void SetSubtype_StoresSubtype_AndCompletesTask()
+		public void SetSubtype_StoresSubtype()
 		{
 			var project = CreateProject();
-			project.Details.GetSubtypeTaskStatus().Should().Be(SignificantChangeTaskStatus.NotStarted);
+			project.Details.Subtype.Should().BeNull();
 
 			project.SetSubtype(SignificantChangeSubtype.ExpandMainstreamCapacity);
 
 			project.Details.Subtype.Should().Be(SignificantChangeSubtype.ExpandMainstreamCapacity);
-			project.Details.GetSubtypeTaskStatus().Should().Be(SignificantChangeTaskStatus.Completed);
 		}
 
 		[Fact]

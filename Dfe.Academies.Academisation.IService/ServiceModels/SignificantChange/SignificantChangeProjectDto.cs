@@ -130,6 +130,5 @@ public class SignificantChangeProjectDto
 	public string? ImpactOnSenProvisionSupportingEvidence { get; set; }
 	public string ImpactOnSenProvisionTaskStatus { get; set; } = string.Empty;
 	public SignificantChangeSubtype? Subtype { get; set; }
-	public string SubtypeTaskStatus { get; set; } = string.Empty;
 
 }
