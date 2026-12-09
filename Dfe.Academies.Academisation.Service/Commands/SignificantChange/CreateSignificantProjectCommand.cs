@@ -39,11 +39,20 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 		public string? SpecialistBasePupilOutcomesAndProgress { get; init; }
 		public string? LocalAreaSendPlanIntegration { get; init; }
 		public string? SatelliteSiteChangeType { get; init; }
-		public string? AdmissionAndCurriculumArrangements { get; init; }
-		public string? PhysicalCharacteristicsAndUseOfFacilities { get; init; }
+		public string? SatelliteSiteUse { get; init; }
+		public string? SatelliteSiteAdmissionChangesReason { get; init; }
+		public string? SatelliteSitePupilMovementReason { get; init; }
+		public string? SatelliteSiteFacilitiesUse { get; init; }
+		public string? SatelliteSiteAccessibilityReason { get; init; }
+		public string? SatelliteSiteCapacityReason { get; init; }
+		public string? SatelliteSiteCurriculumSuitabilityReason { get; init; }
 		public string? GovernanceAndLeadership { get; init; }
 		public bool? SatelliteSiteUsedForSpecialSchoolProvision { get; init; }
-		public string? SpecialSchoolSatelliteProvisionDetails { get; init; }
+		public string? SatelliteSiteProvisionManagement { get; init; }
+		public string? SatelliteSiteSafeguardingResponsibility { get; init; }
+		public string? SatelliteSiteMainstreamSupportReason { get; init; }
+		public string? SatelliteSiteAccommodationAgreementReason { get; init; }
+		public string? SatelliteSiteParentAndPupilViews { get; init; }
 		public string? SpecialistBaseChangeType { get; init; }
 		public string? LocalAuthorityPlacements { get; init; }
 		public string? IntegrationWithSchoolCommunity { get; init; }

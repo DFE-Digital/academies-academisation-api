@@ -37,11 +37,20 @@ public class SignificantChangeTrustApplication
 	public string? SpecialistBasePupilOutcomesAndProgress { get; set; }
 	public string? LocalAreaSendPlanIntegration { get; set; }
 	public string? SatelliteSiteChangeType { get; set; }
-	public string? AdmissionAndCurriculumArrangements { get; set; }
-	public string? PhysicalCharacteristicsAndUseOfFacilities { get; set; }
+	public string? SatelliteSiteUse { get; set; }
+	public string? SatelliteSiteAdmissionChangesReason { get; set; }
+	public string? SatelliteSitePupilMovementReason { get; set; }
+	public string? SatelliteSiteFacilitiesUse { get; set; }
+	public string? SatelliteSiteAccessibilityReason { get; set; }
+	public string? SatelliteSiteCapacityReason { get; set; }
+	public string? SatelliteSiteCurriculumSuitabilityReason { get; set; }
 	public string? GovernanceAndLeadership { get; set; }
 	public bool? SatelliteSiteUsedForSpecialSchoolProvision { get; set; }
-	public string? SpecialSchoolSatelliteProvisionDetails { get; set; }
+	public string? SatelliteSiteProvisionManagement { get; set; }
+	public string? SatelliteSiteSafeguardingResponsibility { get; set; }
+	public string? SatelliteSiteMainstreamSupportReason { get; set; }
+	public string? SatelliteSiteAccommodationAgreementReason { get; set; }
+	public string? SatelliteSiteParentAndPupilViews { get; set; }
 	public string? SpecialistBaseChangeType { get; set; }
 	public string? LocalAuthorityPlacements { get; set; }
 	public string? IntegrationWithSchoolCommunity { get; set; }
