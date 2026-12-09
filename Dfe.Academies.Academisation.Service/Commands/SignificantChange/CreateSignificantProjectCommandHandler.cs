@@ -90,7 +90,10 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				}
 				catch (DbUpdateException ex) when (IsApplicationIdUniquenessViolation(ex))
 				{
-					logger.LogInformation("Project already exists for application {ApplicationId}. Handling as idempotent retry.", command.ApplicationId);
+					if (logger.IsEnabled(LogLevel.Information))
+					{
+						logger.LogInformation(ex, "Project already exists for application {ApplicationId}. Handling as idempotent retry.", command.ApplicationId);
+					}
 					project = await significantChangeProjectRepository.GetByApplicationId(command.ApplicationId, cancellationToken);
 					if (project is null)
 					{

@@ -131,12 +131,15 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.CommandValidations
 			result.ShouldNotHaveValidationErrorFor(x => x.FundingDetails);
 		}
 
+		private static readonly string[] SingleFileIdScenario = ["file-1"];
+		private static readonly string[] MultipleFileIdScenario = ["file-1", "file-2", "file-3"];
+
 		public static TheoryData<string[]?> FileIdScenarios => new()
 		{
 			null,
 			Array.Empty<string>(),
-			new[] { "file-1" },
-			new[] { "file-1", "file-2", "file-3" }
+			SingleFileIdScenario,
+			MultipleFileIdScenario
 		};
 
 		[Theory]
