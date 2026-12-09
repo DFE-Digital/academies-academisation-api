@@ -242,7 +242,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 				.Should().ContainSingle(e => e.PropertyName == "Urn");
 
 			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
-			_mockSignificantChangeProjectRepository.Verify(x =>
+			_mockTransmissionLogRepository.Verify(x =>
 				x.UnitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
 		}
 
