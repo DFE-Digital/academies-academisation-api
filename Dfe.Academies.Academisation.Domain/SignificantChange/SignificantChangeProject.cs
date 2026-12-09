@@ -323,6 +323,14 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 			SetProjectTier();
 		}
 
+		public void SetSpecialistBaseConsiderations(YesNoNotApplicableAnswer? answer, string? additionalInformation, string? supportingEvidence)
+		{
+			Details.SpecialistBaseConsiderationsMeetRequirements = answer;
+			Details.SpecialistBaseConsiderationsAdditionalInformation = answer is YesNoNotApplicableAnswer.No ? additionalInformation : null;
+			Details.SpecialistBaseConsiderationsSupportingEvidence = supportingEvidence;
+			SetProjectTier();
+		}
+
 		public void SetTrustExperienceAndGovernance(YesNoNotApplicableAnswer? answer, string? additionalInformation, string? supportingEvidence)
 		{
 			Details.TrustExperienceAndGovernanceAnswer = answer;
@@ -388,6 +396,7 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 				|| SatelliteSiteNotAGenuineExpansion()
 				|| HasSpecialSchoolSatelliteConsiderationsNotMetRequirements()
 				|| HasMainstreamSchoolSatelliteConsiderationsNotMetRequirements()
+				|| HasSpecialistBaseConsiderationsNotMetRequirements()
 				|| HasTrustExperienceAndGovernanceNotMetRequirements()
 				|| HasLocalSenPlansConflict()
 				|| SenProvisionNotImproved();
@@ -462,6 +471,9 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 
 		private bool HasMainstreamSchoolSatelliteConsiderationsNotMetRequirements()
 			=> Details.MainstreamSchoolSatelliteConsiderationsMeetRequirements == YesNoNotApplicableAnswer.No;
+
+		private bool HasSpecialistBaseConsiderationsNotMetRequirements()
+			=> Details.SpecialistBaseConsiderationsMeetRequirements == YesNoNotApplicableAnswer.No;
 
 		private bool HasTrustExperienceAndGovernanceNotMetRequirements()
 			=> Details.TrustExperienceAndGovernanceAnswer == YesNoNotApplicableAnswer.No;

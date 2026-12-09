@@ -113,6 +113,10 @@ public class SignificantChangeProjectDto
 	public string? MainstreamSchoolSatelliteConsiderationsAdditionalInformation { get; set; }
 	public string? MainstreamSchoolSatelliteConsiderationsSupportingEvidence { get; set; }
 	public string MainstreamSchoolSatelliteConsiderationsTaskStatus { get; set; } = string.Empty;
+	public YesNoNotApplicableAnswer? SpecialistBaseConsiderationsMeetRequirements { get; set; }
+	public string? SpecialistBaseConsiderationsAdditionalInformation { get; set; }
+	public string? SpecialistBaseConsiderationsSupportingEvidence { get; set; }
+	public string SpecialistBaseConsiderationsTaskStatus { get; set; } = string.Empty;
 	public YesNoNotApplicableAnswer? TrustExperienceAndGovernanceAnswer { get; set; }
 	public string? TrustExperienceAndGovernanceAdditionalInformation { get; set; }
 	public string? TrustExperienceAndGovernanceSupportingEvidence { get; set; }

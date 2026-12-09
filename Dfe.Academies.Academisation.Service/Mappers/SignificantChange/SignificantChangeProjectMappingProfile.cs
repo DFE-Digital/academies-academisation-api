@@ -209,6 +209,14 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.Details.MainstreamSchoolSatelliteConsiderationsSupportingEvidence))
 			.ForMember(destination => destination.MainstreamSchoolSatelliteConsiderationsTaskStatus,
 				options => options.MapFrom(source => source.Details.GetMainstreamSchoolSatelliteConsiderationsTaskStatus().ToString()))
+			.ForMember(destination => destination.SpecialistBaseConsiderationsMeetRequirements,
+				options => options.MapFrom(source => source.Details.SpecialistBaseConsiderationsMeetRequirements))
+			.ForMember(destination => destination.SpecialistBaseConsiderationsAdditionalInformation,
+				options => options.MapFrom(source => source.Details.SpecialistBaseConsiderationsAdditionalInformation))
+			.ForMember(destination => destination.SpecialistBaseConsiderationsSupportingEvidence,
+				options => options.MapFrom(source => source.Details.SpecialistBaseConsiderationsSupportingEvidence))
+			.ForMember(destination => destination.SpecialistBaseConsiderationsTaskStatus,
+				options => options.MapFrom(source => source.Details.GetSpecialistBaseConsiderationsTaskStatus().ToString()))
 			.ForMember(destination => destination.TrustExperienceAndGovernanceAnswer,
 				options => options.MapFrom(source => source.Details.TrustExperienceAndGovernanceAnswer))
 			.ForMember(destination => destination.TrustExperienceAndGovernanceAdditionalInformation,
@@ -374,6 +382,16 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.MainstreamSchoolSatelliteConsiderationsTaskStatus));
 
+		CreateMap<SignificantChangeProjectDto, SignificantChangeSpecialistBaseConsiderationsResponse>()
+			.ForMember(destination => destination.Answer,
+				options => options.MapFrom(source => source.SpecialistBaseConsiderationsMeetRequirements))
+			.ForMember(destination => destination.AdditionalInformation,
+				options => options.MapFrom(source => source.SpecialistBaseConsiderationsAdditionalInformation))
+			.ForMember(destination => destination.SupportingEvidence,
+				options => options.MapFrom(source => source.SpecialistBaseConsiderationsSupportingEvidence))
+			.ForMember(destination => destination.Status,
+				options => options.MapFrom(source => source.SpecialistBaseConsiderationsTaskStatus));
+
 		CreateMap<SignificantChangeProjectDto, SignificantChangeTrustExperienceAndGovernanceResponse>()
 			.ForMember(destination => destination.Answer,
 				options => options.MapFrom(source => source.TrustExperienceAndGovernanceAnswer))
@@ -486,6 +504,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.SatelliteSiteArrangement,
 				options => options.MapFrom(source => source))
 			.ForMember(destination => destination.MainstreamSchoolSatelliteConsiderations,
+				options => options.MapFrom(source => source))
+			.ForMember(destination => destination.SpecialistBaseConsiderations,
 				options => options.MapFrom(source => source))
 			.ForMember(destination => destination.TrustExperienceAndGovernance,
 				options => options.MapFrom(source => source))
