@@ -17,6 +17,9 @@ public class SignificantChangeProjectDto
 	public string TypeOfSignificantChange { get; set; } = string.Empty;
 	public string? ApplicationId { get; set; }
 	public string? ApplicationReference { get; set; }
+	public SignificantChangeApplicationImportStatus ApplicationImportStatus { get; set; } = SignificantChangeApplicationImportStatus.NotAttempted;
+	public int? SignificantChangeApplicationTransmissionLogId { get; set; }
+	public int? ValidationErrorCount { get; set; }
 	public string? LocalAuthorityName { get; set; }
 	public string? RegionName { get; set; }
 	public string? CompaniesHouseNumber { get; set; }

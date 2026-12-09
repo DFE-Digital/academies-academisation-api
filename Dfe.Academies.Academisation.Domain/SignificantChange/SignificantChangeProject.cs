@@ -56,6 +56,7 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 		public bool ProjectSentToComplete { get; private set; } = false;
 		public Guid? CompleteProjectId { get; private set; }
 		public string? RegionName { get; private set; }
+		public SignificantChangeApplicationImportStatus ApplicationImportStatus { get; private set; } = SignificantChangeApplicationImportStatus.NotAttempted;
 
 		public void AssignUser(Guid userId, string userEmail, string userFullName)
 		{
@@ -232,6 +233,16 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 		public void SetTrustApplication(SignificantChangeTrustApplication trustApplication)
 		{
 			TrustApplication = trustApplication;
+		}
+
+		public void MarkApplicationImportSucceeded()
+		{
+			ApplicationImportStatus = SignificantChangeApplicationImportStatus.Succeeded;
+		}
+
+		public void MarkApplicationImportFailed()
+		{
+			ApplicationImportStatus = SignificantChangeApplicationImportStatus.Failed;
 		}
 
 		public void SetEqualitiesImpactAssessment(bool? equalitiesImpactAssessmentCompleted, string? equalitiesImpactAssessmentNoReason,

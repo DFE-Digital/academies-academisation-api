@@ -6,6 +6,8 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 	public record CreateSignificantProjectCommand(int Urn, byte Tier, string Route, string TrustUkprn, string ApplicationId, string ApplicationReference)
 		: IRequest<CreateResult>
 	{
+		public string? SourceMessageId { get; init; }
+		public string? SourceMessageSchemaVersion { get; init; }
 		public Guid? SubmittedByUserId { get; init; }
 		public string? SubmittedByEmail { get; init; }
 		public string? SubmittedByFullName { get; init; }

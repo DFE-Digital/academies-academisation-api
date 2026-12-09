@@ -83,6 +83,12 @@ OR the following within Visual Studio package manager console with the the 'WebA
 dotnet ef database update --project Dfe.Academies.Academisation.Data --startup-project Dfe.Academies.Academisation.WebApi --context Dfe.Academies.Academisation.Data.AcademisationContext
 ```
 
+### Reprocessing failed Significant Change application imports
+
+Significant Change project creation is idempotent on `ApplicationId`.
+To reprocess a failed supplementary application import, resend the same create request for the same `ApplicationId`.
+The API will return `200 OK` for the existing project and retry the supplementary import without creating a duplicate project.
+
 
 
 ## Getting Started

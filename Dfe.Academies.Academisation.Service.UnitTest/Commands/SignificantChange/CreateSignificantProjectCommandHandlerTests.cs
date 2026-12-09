@@ -19,6 +19,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 	{
 		private readonly MockRepository _mockRepository;
 		private readonly Mock<ISignificantChangeProjectRepository> _mockSignificantChangeProjectRepository;
+		private readonly Mock<ISignificantChangeApplicationTransmissionLogRepository> _mockTransmissionLogRepository;
 		private readonly Mock<IAcademiesQueryService> _mockAcademiesQueryService;
 		private readonly Mock<IDateTimeProvider> _mockDateTimeProvider;
 		private readonly Mock<ILogger<CreateSignificantProjectCommandHandler>> _mockLogger;
@@ -37,6 +38,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockRepository = new MockRepository(MockBehavior.Default);
 
 			_mockSignificantChangeProjectRepository = _mockRepository.Create<ISignificantChangeProjectRepository>();
+			_mockTransmissionLogRepository = _mockRepository.Create<ISignificantChangeApplicationTransmissionLogRepository>();
 			_mockAcademiesQueryService = _mockRepository.Create<IAcademiesQueryService>();
 			_mockDateTimeProvider = _mockRepository.Create<IDateTimeProvider>();
 			_mockLogger = _mockRepository.Create<ILogger<CreateSignificantProjectCommandHandler>>();
@@ -47,14 +49,24 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockAcademiesQueryService.Setup(x => x.GetEstablishment(urn))
 				.ReturnsAsync(new EstablishmentDto() { Name = schoolName, LocalAuthorityName = localAuthorityName, Gor = new NameAndCodeDto { Name = regionName } });
 
+			_mockTransmissionLogRepository
+				.Setup(x => x.CountForApplicationId(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(0);
+
+			_mockSignificantChangeProjectRepository
+				.Setup(x => x.GetByApplicationId(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((SignificantChangeProject?)null);
+
 			var mockContext = new Mock<IUnitOfWork>();
 			_mockSignificantChangeProjectRepository.Setup(x => x.UnitOfWork).Returns(mockContext.Object);
+			_mockTransmissionLogRepository.Setup(x => x.UnitOfWork).Returns(mockContext.Object);
 		}
 
 		private CreateSignificantProjectCommandHandler CreateHandler()
 		{
 			return new CreateSignificantProjectCommandHandler(
 				_mockSignificantChangeProjectRepository.Object,
+				_mockTransmissionLogRepository.Object,
 				_mockAcademiesQueryService.Object,
 				_mockDateTimeProvider.Object,
 				_mockLogger.Object);
@@ -94,7 +106,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockAcademiesQueryService.Verify(x => x.GetEstablishment(request.Urn), Times.Once);
 
 			_mockSignificantChangeProjectRepository.Verify(x =>
-				x.UnitOfWork.SaveChangesAsync(It.Is<CancellationToken>(c => c == cancellationToken)), Times.Once);
+				x.UnitOfWork.SaveChangesAsync(It.Is<CancellationToken>(c => c == cancellationToken)), Times.AtLeastOnce);
 		}
 
 		[Fact]
@@ -231,7 +243,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 
 			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
 			_mockSignificantChangeProjectRepository.Verify(x =>
-				x.UnitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+				x.UnitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
 		}
 
 		private static CreateSignificantProjectCommand CreateValidCommand()

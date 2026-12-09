@@ -59,6 +59,7 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 	public DbSet<ProjectGroup> ProjectGroups { get; set; } = null!;
 
 	public DbSet<SignificantChangeProject> SignificantChangeProjects { get; set; } = null!;
+	public DbSet<SignificantChangeApplicationTransmissionLog> SignificantChangeApplicationTransmissionLogs { get; set; } = null!;
 
 	public override int SaveChanges()
 	{
@@ -273,6 +274,7 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 		}
 
 		modelBuilder.Entity<SignificantChangeProject>(ConfigureSignificantChangeProject);
+		modelBuilder.Entity<SignificantChangeApplicationTransmissionLog>(ConfigureSignificantChangeApplicationTransmissionLog);
 
 		base.OnModelCreating(modelBuilder);
 	}
@@ -282,6 +284,20 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 	{
 		completeTransmissionLogConfiguration.ToTable("CompleteTransmissionLog", DEFAULT_SCHEMA);
 		completeTransmissionLogConfiguration.HasKey(x => x.Id);
+	}
+
+	private static void ConfigureSignificantChangeApplicationTransmissionLog(
+		EntityTypeBuilder<SignificantChangeApplicationTransmissionLog> significantChangeApplicationTransmissionLogConfiguration)
+	{
+		significantChangeApplicationTransmissionLogConfiguration.ToTable("SignificantChangeApplicationTransmissionLog", DEFAULT_SCHEMA);
+		significantChangeApplicationTransmissionLogConfiguration.HasKey(x => x.Id);
+		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.ApplicationId).HasMaxLength(200).IsRequired();
+		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.ApplicationReference).HasMaxLength(200).IsRequired();
+		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.ServiceBusMessageId).HasMaxLength(200);
+		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.MessageSchemaVersion).HasMaxLength(50);
+		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.Status).HasConversion<string>().HasMaxLength(50).IsRequired();
+		significantChangeApplicationTransmissionLogConfiguration.HasIndex(x => x.ApplicationId);
+		significantChangeApplicationTransmissionLogConfiguration.HasIndex(x => x.SignificantChangeProjectId);
 	}
 
 	private void ConfigureProjectGroup(EntityTypeBuilder<ProjectGroup> builder)
@@ -1001,6 +1017,8 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 		significantChangeConfiguration.Property(p => p.LocalAuthorityName).HasColumnName("LocalAuthorityName");
 		significantChangeConfiguration.Property(p => p.CompaniesHouseNumber).HasColumnName("CompaniesHouseNumber");
 		significantChangeConfiguration.Property(p => p.RegionName).HasColumnName("RegionName");
+		significantChangeConfiguration.Property(p => p.ApplicationImportStatus).HasColumnName("ApplicationImportStatus").HasConversion<string>().HasMaxLength(50).IsRequired();
+		significantChangeConfiguration.HasIndex("ApplicationId").IsUnique().HasFilter("[ApplicationId] IS NOT NULL");
 
 		significantChangeConfiguration.OwnsOne(p => p.Details, details =>
 		{

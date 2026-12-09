@@ -76,7 +76,7 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
         }
 
         [Fact]
-        public async Task CreateSignificantProject_ReturnsNotFound_WhenValidationErrorReturned()
+        public async Task CreateSignificantProject_ReturnsBadRequest_WhenValidationErrorReturned()
         {
             var command = CreateValidCommand();
 
@@ -87,7 +87,7 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
 
             var result = await _controller.CreateSignificantProject(command, CancellationToken.None);
 
-            result.Result.Should().BeOfType<NotFoundResult>();
+            result.Result.Should().BeOfType<BadRequestObjectResult>();
         }
 
         [Fact]
