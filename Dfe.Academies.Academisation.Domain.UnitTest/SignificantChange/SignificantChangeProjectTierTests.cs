@@ -96,6 +96,55 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 		[InlineData(YesNoNotApplicableAnswer.Yes)]
 		[InlineData(YesNoNotApplicableAnswer.NotApplicable)]
 		[InlineData(null)]
+		public void SetSpecialistBaseConsiderations_WhenNoLongerNo_ClearsDetailsAndRecalculatesTier(YesNoNotApplicableAnswer? answer)
+		{
+			var project = CreateTierOneProject();
+			project.SetSpecialistBaseConsiderations(YesNoNotApplicableAnswer.No, "Requirements gap", "Evidence");
+			project.Tier.Should().Be(2);
+			project.Details.SpecialistBaseConsiderationsAdditionalInformation.Should().Be("Requirements gap");
+
+			project.SetSpecialistBaseConsiderations(answer, "Stale details", "Updated evidence");
+
+			project.Tier.Should().Be(1);
+			project.Details.SpecialistBaseConsiderationsMeetRequirements.Should().Be(answer);
+			project.Details.SpecialistBaseConsiderationsAdditionalInformation.Should().BeNull();
+			project.Details.SpecialistBaseConsiderationsSupportingEvidence.Should().Be("Updated evidence");
+		}
+
+		[Theory]
+		[InlineData(3, false, 3)]
+		[InlineData(1, true, 2)]
+		public void SetSpecialistBaseConsiderations_PreservesOtherTierTriggers(byte tier, bool otherTrigger, byte expected)
+		{
+			var project = CreateTierOneProject(tier);
+			project.Details.FhaRisksOrIssuesRaised = otherTrigger;
+
+			project.SetSpecialistBaseConsiderations(YesNoNotApplicableAnswer.No, "Details", null);
+			project.SetSpecialistBaseConsiderations(YesNoNotApplicableAnswer.Yes, null, null);
+
+			project.Tier.Should().Be(expected);
+		}
+
+		[Theory]
+		[InlineData(null, null, SignificantChangeTaskStatus.NotStarted)]
+		[InlineData(YesNoNotApplicableAnswer.No, null, SignificantChangeTaskStatus.InProgress)]
+		[InlineData(YesNoNotApplicableAnswer.No, " ", SignificantChangeTaskStatus.InProgress)]
+		[InlineData(YesNoNotApplicableAnswer.No, "Details", SignificantChangeTaskStatus.Completed)]
+		[InlineData(YesNoNotApplicableAnswer.Yes, null, SignificantChangeTaskStatus.Completed)]
+		[InlineData(YesNoNotApplicableAnswer.NotApplicable, null, SignificantChangeTaskStatus.Completed)]
+		public void GetSpecialistBaseConsiderationsTaskStatus_RequiresDetailsOnlyForNo(
+			YesNoNotApplicableAnswer? answer, string? details, SignificantChangeTaskStatus expected)
+		{
+			var project = CreateTierOneProject();
+			project.SetSpecialistBaseConsiderations(answer, details, null);
+
+			project.Details.GetSpecialistBaseConsiderationsTaskStatus().Should().Be(expected);
+		}
+
+		[Theory]
+		[InlineData(YesNoNotApplicableAnswer.Yes)]
+		[InlineData(YesNoNotApplicableAnswer.NotApplicable)]
+		[InlineData(null)]
 		public void SetTrustExperienceAndGovernance_WhenNoLongerNo_ClearsDetailsAndRecalculatesTier(YesNoNotApplicableAnswer? answer)
 		{
 			var project = CreateTierOneProject();
@@ -220,6 +269,55 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 			project.SetImpactOnSenProvision(answer, details, null);
 
 			project.Details.GetImpactOnSenProvisionTaskStatus().Should().Be(expected);
+		}
+
+		[Theory]
+		[InlineData(YesNoNotApplicableAnswer.No)]
+		[InlineData(YesNoNotApplicableAnswer.NotApplicable)]
+		[InlineData(null)]
+		public void SetAcademyPerformanceConcerns_WhenNoLongerYes_ClearsDetailsAndRecalculatesTier(YesNoNotApplicableAnswer? answer)
+		{
+			var project = CreateTierOneProject();
+			project.SetAcademyPerformanceConcerns(YesNoNotApplicableAnswer.Yes, "Performance concerns", "Evidence");
+			project.Tier.Should().Be(2);
+			project.Details.AcademyPerformanceConcernsAdditionalInformation.Should().Be("Performance concerns");
+
+			project.SetAcademyPerformanceConcerns(answer, "Stale details", "Updated evidence");
+
+			project.Tier.Should().Be(1);
+			project.Details.AcademyPerformanceConcernsAnswer.Should().Be(answer);
+			project.Details.AcademyPerformanceConcernsAdditionalInformation.Should().BeNull();
+			project.Details.AcademyPerformanceConcernsSupportingEvidence.Should().Be("Updated evidence");
+		}
+
+		[Theory]
+		[InlineData(3, false, 3)]
+		[InlineData(1, true, 2)]
+		public void SetAcademyPerformanceConcerns_PreservesOtherTierTriggers(byte tier, bool otherTrigger, byte expected)
+		{
+			var project = CreateTierOneProject(tier);
+			project.Details.FhaRisksOrIssuesRaised = otherTrigger;
+
+			project.SetAcademyPerformanceConcerns(YesNoNotApplicableAnswer.Yes, "Details", null);
+			project.SetAcademyPerformanceConcerns(YesNoNotApplicableAnswer.No, null, null);
+
+			project.Tier.Should().Be(expected);
+		}
+
+		[Theory]
+		[InlineData(null, null, SignificantChangeTaskStatus.NotStarted)]
+		[InlineData(YesNoNotApplicableAnswer.Yes, null, SignificantChangeTaskStatus.InProgress)]
+		[InlineData(YesNoNotApplicableAnswer.Yes, " ", SignificantChangeTaskStatus.InProgress)]
+		[InlineData(YesNoNotApplicableAnswer.Yes, "Details", SignificantChangeTaskStatus.Completed)]
+		[InlineData(YesNoNotApplicableAnswer.No, null, SignificantChangeTaskStatus.Completed)]
+		[InlineData(YesNoNotApplicableAnswer.NotApplicable, null, SignificantChangeTaskStatus.Completed)]
+		public void GetAcademyPerformanceConcernsTaskStatus_RequiresDetailsOnlyForYes(
+			YesNoNotApplicableAnswer? answer, string? details, SignificantChangeTaskStatus expected)
+		{
+			var project = CreateTierOneProject();
+			project.SetAcademyPerformanceConcerns(answer, details, null);
+
+			project.Details.GetAcademyPerformanceConcernsTaskStatus().Should().Be(expected);
 		}
 
 		[Fact]

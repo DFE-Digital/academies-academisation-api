@@ -344,6 +344,14 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 			SetProjectTier();
 		}
 
+		public void SetSpecialistBaseConsiderations(YesNoNotApplicableAnswer? answer, string? additionalInformation, string? supportingEvidence)
+		{
+			Details.SpecialistBaseConsiderationsMeetRequirements = answer;
+			Details.SpecialistBaseConsiderationsAdditionalInformation = answer is YesNoNotApplicableAnswer.No ? additionalInformation : null;
+			Details.SpecialistBaseConsiderationsSupportingEvidence = supportingEvidence;
+			SetProjectTier();
+		}
+
 		public void SetTrustExperienceAndGovernance(YesNoNotApplicableAnswer? answer, string? additionalInformation, string? supportingEvidence)
 		{
 			Details.TrustExperienceAndGovernanceAnswer = answer;
@@ -365,6 +373,14 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 			Details.ImpactOnSenProvisionImprovesProvision = answer;
 			Details.ImpactOnSenProvisionAdditionalInformation = answer is YesNoNotApplicableAnswer.No ? additionalInformation : null;
 			Details.ImpactOnSenProvisionSupportingEvidence = supportingEvidence;
+			SetProjectTier();
+		}
+
+		public void SetAcademyPerformanceConcerns(YesNoNotApplicableAnswer? answer, string? additionalInformation, string? supportingEvidence)
+		{
+			Details.AcademyPerformanceConcernsAnswer = answer;
+			Details.AcademyPerformanceConcernsAdditionalInformation = answer is YesNoNotApplicableAnswer.Yes ? additionalInformation : null;
+			Details.AcademyPerformanceConcernsSupportingEvidence = supportingEvidence;
 			SetProjectTier();
 		}
 
@@ -404,9 +420,11 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 				|| SatelliteSiteNotAGenuineExpansion()
 				|| HasSpecialSchoolSatelliteConsiderationsNotMetRequirements()
 				|| HasMainstreamSchoolSatelliteConsiderationsNotMetRequirements()
+				|| HasSpecialistBaseConsiderationsNotMetRequirements()
 				|| HasTrustExperienceAndGovernanceNotMetRequirements()
 				|| HasLocalSenPlansConflict()
-				|| SenProvisionNotImproved();
+				|| SenProvisionNotImproved()
+				|| HasAcademyPerformanceConcerns();
 		}
 
 		private bool HasAdmissionsVariationTierTwoCombination()
@@ -479,10 +497,16 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 		private bool HasMainstreamSchoolSatelliteConsiderationsNotMetRequirements()
 			=> Details.MainstreamSchoolSatelliteConsiderationsMeetRequirements == YesNoNotApplicableAnswer.No;
 
+		private bool HasSpecialistBaseConsiderationsNotMetRequirements()
+			=> Details.SpecialistBaseConsiderationsMeetRequirements == YesNoNotApplicableAnswer.No;
+
 		private bool HasTrustExperienceAndGovernanceNotMetRequirements()
 			=> Details.TrustExperienceAndGovernanceAnswer == YesNoNotApplicableAnswer.No;
 
 		private bool SenProvisionNotImproved()
 			=> Details.ImpactOnSenProvisionImprovesProvision == YesNoNotApplicableAnswer.No;
+
+		private bool HasAcademyPerformanceConcerns()
+			=> Details.AcademyPerformanceConcernsAnswer == YesNoNotApplicableAnswer.Yes;
 	}
 }

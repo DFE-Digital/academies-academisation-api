@@ -2544,6 +2544,18 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                             b1.Property<int>("SignificantChangeProjectId")
                                 .HasColumnType("int");
 
+                            b1.Property<string>("AcademyPerformanceConcernsAdditionalInformation")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("AcademyPerformanceConcernsAdditionalInformation");
+
+                            b1.Property<string>("AcademyPerformanceConcernsAnswer")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("AcademyPerformanceConcernsAnswer");
+
+                            b1.Property<string>("AcademyPerformanceConcernsSupportingEvidence")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("AcademyPerformanceConcernsSupportingEvidence");
+
                             b1.Property<bool?>("AdmissionsVariationAdmissionsTeamSupportive")
                                 .HasColumnType("bit")
                                 .HasColumnName("AdmissionsVariationAdmissionsTeamSupportive");
@@ -2819,6 +2831,18 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                             b1.Property<string>("SpecialSchoolSatelliteConsiderationsSupportingEvidence")
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SpecialSchoolSatelliteConsiderationsSupportingEvidence");
+
+                            b1.Property<string>("SpecialistBaseConsiderationsAdditionalInformation")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseConsiderationsAdditionalInformation");
+
+                            b1.Property<string>("SpecialistBaseConsiderationsMeetRequirements")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseConsiderationsMeetRequirements");
+
+                            b1.Property<string>("SpecialistBaseConsiderationsSupportingEvidence")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SpecialistBaseConsiderationsSupportingEvidence");
 
                             b1.Property<string>("StakeholderObjectionsDetails")
                                 .HasColumnType("nvarchar(max)")

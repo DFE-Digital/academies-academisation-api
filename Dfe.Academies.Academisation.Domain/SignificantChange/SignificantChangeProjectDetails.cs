@@ -77,6 +77,9 @@ public class SignificantChangeProjectDetails
 	public YesNoNotApplicableAnswer? ImpactOnSenProvisionImprovesProvision { get; set; }
 	public string? ImpactOnSenProvisionAdditionalInformation { get; set; }
 	public string? ImpactOnSenProvisionSupportingEvidence { get; set; }
+	public YesNoNotApplicableAnswer? AcademyPerformanceConcernsAnswer { get; set; }
+	public string? AcademyPerformanceConcernsAdditionalInformation { get; set; }
+	public string? AcademyPerformanceConcernsSupportingEvidence { get; set; }
 
 
 	public SignificantChangeTaskStatus GetSatelliteSiteArrangementTaskStatus()
@@ -96,6 +99,9 @@ public class SignificantChangeProjectDetails
 	public YesNoNotApplicableAnswer? MainstreamSchoolSatelliteConsiderationsMeetRequirements { get; set; }
 	public string? MainstreamSchoolSatelliteConsiderationsAdditionalInformation { get; set; }
 	public string? MainstreamSchoolSatelliteConsiderationsSupportingEvidence { get; set; }
+	public YesNoNotApplicableAnswer? SpecialistBaseConsiderationsMeetRequirements { get; set; }
+	public string? SpecialistBaseConsiderationsAdditionalInformation { get; set; }
+	public string? SpecialistBaseConsiderationsSupportingEvidence { get; set; }
 	public YesNoNotApplicableAnswer? TrustExperienceAndGovernanceAnswer { get; set; }
 	public string? TrustExperienceAndGovernanceAdditionalInformation { get; set; }
 	public string? TrustExperienceAndGovernanceSupportingEvidence { get; set; }
@@ -365,6 +371,18 @@ public class SignificantChangeProjectDetails
 		return SignificantChangeTaskStatus.Completed;
 	}
 
+	public SignificantChangeTaskStatus GetSpecialistBaseConsiderationsTaskStatus()
+	{
+		if (!SpecialistBaseConsiderationsMeetRequirements.HasValue)
+			return SignificantChangeTaskStatus.NotStarted;
+
+		if (SpecialistBaseConsiderationsMeetRequirements == YesNoNotApplicableAnswer.No
+			&& string.IsNullOrWhiteSpace(SpecialistBaseConsiderationsAdditionalInformation))
+			return SignificantChangeTaskStatus.InProgress;
+
+		return SignificantChangeTaskStatus.Completed;
+	}
+
 	public SignificantChangeTaskStatus GetTrustExperienceAndGovernanceTaskStatus()
 	{
 		if (!TrustExperienceAndGovernanceAnswer.HasValue)
@@ -396,6 +414,18 @@ public class SignificantChangeProjectDetails
 
 		if (ImpactOnSenProvisionImprovesProvision == YesNoNotApplicableAnswer.No
 		    && string.IsNullOrWhiteSpace(ImpactOnSenProvisionAdditionalInformation))
+			return SignificantChangeTaskStatus.InProgress;
+
+		return SignificantChangeTaskStatus.Completed;
+	}
+
+	public SignificantChangeTaskStatus GetAcademyPerformanceConcernsTaskStatus()
+	{
+		if (!AcademyPerformanceConcernsAnswer.HasValue)
+			return SignificantChangeTaskStatus.NotStarted;
+
+		if (AcademyPerformanceConcernsAnswer == YesNoNotApplicableAnswer.Yes
+		    && string.IsNullOrWhiteSpace(AcademyPerformanceConcernsAdditionalInformation))
 			return SignificantChangeTaskStatus.InProgress;
 
 		return SignificantChangeTaskStatus.Completed;

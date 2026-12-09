@@ -1091,6 +1091,9 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 			details.Property(d => d.MainstreamSchoolSatelliteConsiderationsMeetRequirements).HasConversion<string>().HasColumnName("MainstreamSchoolSatelliteConsiderationsMeetRequirements");
 			details.Property(d => d.MainstreamSchoolSatelliteConsiderationsAdditionalInformation).HasColumnName("MainstreamSchoolSatelliteConsiderationsAdditionalInformation");
 			details.Property(d => d.MainstreamSchoolSatelliteConsiderationsSupportingEvidence).HasColumnName("MainstreamSchoolSatelliteConsiderationsSupportingEvidence");
+			details.Property(d => d.SpecialistBaseConsiderationsMeetRequirements).HasConversion<string>().HasColumnName("SpecialistBaseConsiderationsMeetRequirements");
+			details.Property(d => d.SpecialistBaseConsiderationsAdditionalInformation).HasColumnName("SpecialistBaseConsiderationsAdditionalInformation");
+			details.Property(d => d.SpecialistBaseConsiderationsSupportingEvidence).HasColumnName("SpecialistBaseConsiderationsSupportingEvidence");
 			details.Property(d => d.TrustExperienceAndGovernanceAnswer).HasConversion<string>().HasColumnName("TrustExperienceAndGovernanceAnswer");
 			details.Property(d => d.TrustExperienceAndGovernanceAdditionalInformation).HasColumnName("TrustExperienceAndGovernanceAdditionalInformation");
 			details.Property(d => d.TrustExperienceAndGovernanceSupportingEvidence).HasColumnName("TrustExperienceAndGovernanceSupportingEvidence");
@@ -1100,6 +1103,9 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 			details.Property(d => d.ImpactOnSenProvisionImprovesProvision).HasConversion<string>().HasColumnName("ImpactOnSenProvisionImprovesProvision");
 			details.Property(d => d.ImpactOnSenProvisionAdditionalInformation).HasColumnName("ImpactOnSenProvisionAdditionalInformation");
 			details.Property(d => d.ImpactOnSenProvisionSupportingEvidence).HasColumnName("ImpactOnSenProvisionSupportingEvidence");
+			details.Property(d => d.AcademyPerformanceConcernsAnswer).HasConversion<string>().HasColumnName("AcademyPerformanceConcernsAnswer");
+			details.Property(d => d.AcademyPerformanceConcernsAdditionalInformation).HasColumnName("AcademyPerformanceConcernsAdditionalInformation");
+			details.Property(d => d.AcademyPerformanceConcernsSupportingEvidence).HasColumnName("AcademyPerformanceConcernsSupportingEvidence");
 		});
 
 		significantChangeConfiguration.OwnsOne(p => p.TrustApplication, trustApplication =>
