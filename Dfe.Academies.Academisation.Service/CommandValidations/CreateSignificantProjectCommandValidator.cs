@@ -5,7 +5,7 @@ namespace Dfe.Academies.Academisation.Service.CommandValidations
 {
 	public class CreateSignificantProjectCommandValidator : AbstractValidator<CreateSignificantProjectCommand>
 	{
-		private const int MaxOptionalTextLength = 2000;
+		private const int MaxOptionalTextLength = 5000;
 
 		public CreateSignificantProjectCommandValidator()
 		{

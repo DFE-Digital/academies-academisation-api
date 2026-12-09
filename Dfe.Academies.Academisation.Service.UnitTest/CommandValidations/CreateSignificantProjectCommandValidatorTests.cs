@@ -119,17 +119,17 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.CommandValidations
 		}
 
 		[Fact]
-		public async Task FundingDetails_WhenLongerThan2000Characters_ShouldHaveValidationError()
+		public async Task FundingDetails_WhenLongerThan5000Characters_ShouldHaveValidationError()
 		{
 			var command = new CreateSignificantProjectCommand(123456, 1, "Sponsored", "12345678", "SC-1", "SC_1")
 			{
-				FundingDetails = new string('a', 2001)
+				FundingDetails = new string('a', 5001)
 			};
 
 			var result = await _validator.TestValidateAsync(command);
 
 			result.ShouldHaveValidationErrorFor(x => x.FundingDetails)
-				.WithErrorMessage("The length of 'Funding Details' must be 2000 characters or fewer. You entered 2001 characters.");
+				.WithErrorMessage("The length of 'Funding Details' must be 5000 characters or fewer. You entered 5001 characters.");
 		}
 
 		public static TheoryData<string[]?> FileIdScenarios => new()
@@ -158,11 +158,11 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.CommandValidations
 		}
 
 		[Fact]
-		public async Task FileIds_WhenAnyItemLongerThan2000Characters_ShouldHaveValidationError()
+		public async Task FileIds_WhenAnyItemLongerThan5000Characters_ShouldHaveValidationError()
 		{
 			var command = new CreateSignificantProjectCommand(123456, 1, "Sponsored", "12345678", "SC-1", "SC_1")
 			{
-				ConsultationEvidenceFileIds = ["file-1", new string('a', 2001)]
+				ConsultationEvidenceFileIds = ["file-1", new string('a', 5001)]
 			};
 
 			var result = await _validator.TestValidateAsync(command);
@@ -171,11 +171,11 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.CommandValidations
 		}
 
 		[Fact]
-		public async Task PublicSectorEqualityDutyStatement_WhenLongerThan2000Characters_ShouldHaveValidationError()
+		public async Task PublicSectorEqualityDutyStatement_WhenLongerThan5000Characters_ShouldHaveValidationError()
 		{
 			var command = new CreateSignificantProjectCommand(123456, 1, "Sponsored", "12345678", "SC-1", "SC_1")
 			{
-				PublicSectorEqualityDutyStatement = new string('a', 2001)
+				PublicSectorEqualityDutyStatement = new string('a', 5001)
 			};
 
 			var result = await _validator.TestValidateAsync(command);
