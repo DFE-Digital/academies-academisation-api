@@ -2786,6 +2786,10 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("StakeholderObjectionsDetails");
 
+                            b1.Property<string>("Subtype")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("Subtype");
+
                             b1.Property<string>("TrustConsultedReligiousBodyAnswer")
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("TrustConsultedReligiousBodyAnswer");

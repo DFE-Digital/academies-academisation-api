@@ -114,6 +114,27 @@ public class SignificantChangeDecisionControllerPostTests
 	}
 
 	[Fact]
+	public async Task ProjectHasNoSubtype_ReturnsBadRequestAndDoesNotSendCommand()
+	{
+		var request = _fixture.Create<SignificantChangeDecisionCommand>();
+		var project = SignificantChangeDecisionTestData.CreateProjectWithCompletedTasks();
+		project.SignificantChangeSubtype = string.Empty;
+		_mockMediator
+			.Setup(c => c.Send(It.IsAny<GetSignificantChangeProjectByIdQuery>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync(project);
+		var subject = new SignificantChangeDecisionController(_mockMediator.Object);
+
+		var result = await subject.Post(request, default);
+
+		result.Result.Should().BeOfType<BadRequestObjectResult>().Subject.Value
+			.Should().Be("Project must have a subtype set");
+		_mockMediator.Verify(c => c.Send(
+			It.Is<GetSignificantChangeProjectByIdQuery>(query => query.Id == request.SignificantChangeProjectId),
+			It.IsAny<CancellationToken>()), Times.Once);
+		_mockMediator.VerifyNoOtherCalls();
+	}
+
+	[Fact]
 	public async Task CommandReturnsCreateSuccessResult_ReturnsCreatedAtRouteResult()
 	{
 		var decisionServiceModel = _fixture.Create<SignificantChangeDecisionServiceModel>();

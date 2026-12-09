@@ -80,6 +80,7 @@ public class SignificantChangeProjectDetails
 	public YesNoNotApplicableAnswer? AcademyPerformanceConcernsAnswer { get; set; }
 	public string? AcademyPerformanceConcernsAdditionalInformation { get; set; }
 	public string? AcademyPerformanceConcernsSupportingEvidence { get; set; }
+	public SignificantChangeSubtype? Subtype { get; set; }
 
 
 	public SignificantChangeTaskStatus GetSatelliteSiteArrangementTaskStatus()

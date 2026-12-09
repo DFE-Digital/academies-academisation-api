@@ -1083,6 +1083,17 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 		}
 
 		[Fact]
+		public void SetSubtype_StoresSubtype()
+		{
+			var project = CreateProject();
+			project.Details.Subtype.Should().BeNull();
+
+			project.SetSubtype(SignificantChangeSubtype.ExpandMainstreamCapacity);
+
+			project.Details.Subtype.Should().Be(SignificantChangeSubtype.ExpandMainstreamCapacity);
+		}
+
+		[Fact]
 		public void SetFunding_WhenAnswerIsNotNo_ClearsAdditionalInformation()
 		{
 			var project = CreateProject();
