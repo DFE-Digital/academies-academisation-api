@@ -1018,7 +1018,6 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 		significantChangeConfiguration.Property(p => p.CompaniesHouseNumber).HasColumnName("CompaniesHouseNumber");
 		significantChangeConfiguration.Property(p => p.RegionName).HasColumnName("RegionName");
 		significantChangeConfiguration.Property(p => p.ApplicationImportStatus).HasColumnName("ApplicationImportStatus").HasConversion<string>().HasMaxLength(50).IsRequired();
-		significantChangeConfiguration.HasIndex("ApplicationId").IsUnique().HasFilter("[ApplicationId] IS NOT NULL");
 
 		significantChangeConfiguration.OwnsOne(p => p.Details, details =>
 		{
@@ -1177,6 +1176,7 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 			trustApplication.Property(t => t.FundingRequired).HasColumnName("FundingRequired");
 			trustApplication.Property(t => t.FundingSecured).HasColumnName("FundingSecured");
 			trustApplication.Property(t => t.FundingDetails).HasColumnName("FundingDetails").HasMaxLength(5000);
+			trustApplication.HasIndex(t => t.ApplicationId).IsUnique().HasFilter("[ApplicationId] IS NOT NULL");
 		});
 	}
 }

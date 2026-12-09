@@ -869,6 +869,70 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                     b.ToTable("ProjectGroups", "academisation");
                 });
 
+            modelBuilder.Entity("Dfe.Academies.Academisation.Domain.SignificantChange.SignificantChangeApplicationTransmissionLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ApplicationReference")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LastModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MessageSchemaVersion")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RecoveryPayloadJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ServiceBusMessageId")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("SignificantChangeProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ValidationErrorsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.HasIndex("SignificantChangeProjectId");
+
+                    b.ToTable("SignificantChangeApplicationTransmissionLog", "academisation");
+                });
+
             modelBuilder.Entity("Dfe.Academies.Academisation.Domain.SignificantChange.SignificantChangeProject", b =>
                 {
                     b.Property<int>("Id")
@@ -876,6 +940,12 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationImportStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ApplicationImportStatus");
 
                     b.Property<string>("AssignedUserEmailAddress")
                         .HasColumnType("nvarchar(max)")
@@ -2803,12 +2873,8 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                             b1.Property<int>("SignificantChangeProjectId")
                                 .HasColumnType("int");
 
-                            b1.Property<string>("AdmissionAndCurriculumArrangements")
-                                .HasColumnType("nvarchar(max)")
-                                .HasColumnName("AdmissionAndCurriculumArrangements");
-
                             b1.Property<string>("ApplicationId")
-                                .HasColumnType("nvarchar(max)")
+                                .HasColumnType("nvarchar(450)")
                                 .HasColumnName("ApplicationId");
 
                             b1.Property<string>("ApplicationReference")
@@ -2828,6 +2894,7 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("ConsultationEvidenceFileIds");
 
                             b1.Property<string>("ConsultationOutcomesSummary")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("ConsultationOutcomesSummary");
 
@@ -2852,10 +2919,12 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("EligibleForInterventionMeasures");
 
                             b1.Property<string>("EligibleForInterventionMeasuresReason")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("EligibleForInterventionMeasuresReason");
 
                             b1.Property<string>("FundingDetails")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("FundingDetails");
 
@@ -2868,6 +2937,7 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("FundingSecured");
 
                             b1.Property<string>("GovernanceAndLeadership")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("GovernanceAndLeadership");
 
@@ -2876,10 +2946,12 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("InspectionInLastTwoMonths");
 
                             b1.Property<string>("IntegrationWithSchoolCommunity")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("IntegrationWithSchoolCommunity");
 
                             b1.Property<string>("LandTransactionProposalNotSubmittedReason")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("LandTransactionProposalNotSubmittedReason");
 
@@ -2892,18 +2964,22 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("LandTransactionProposalSubmitted");
 
                             b1.Property<string>("LargeSpecialistBaseJustification")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("LargeSpecialistBaseJustification");
 
                             b1.Property<string>("LocalAreaSendPlanIntegration")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("LocalAreaSendPlanIntegration");
 
                             b1.Property<string>("LocalAuthorityObjections")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("LocalAuthorityObjections");
 
                             b1.Property<string>("LocalAuthorityPlacements")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("LocalAuthorityPlacements");
 
@@ -2920,22 +2996,22 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("NoLocalAuthorityObjectionsEvidenceFileIds");
 
                             b1.Property<string>("NotComplyWithFireSafetyOrderReason")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("NotComplyWithFireSafetyOrderReason");
 
                             b1.Property<string>("NotMeetIndependentSchoolStandardsReason")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("NotMeetIndependentSchoolStandardsReason");
 
                             b1.Property<string>("OfstedOutcomeIfKnown")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("OfstedOutcomeIfKnown");
 
-                            b1.Property<string>("PhysicalCharacteristicsAndUseOfFacilities")
-                                .HasColumnType("nvarchar(max)")
-                                .HasColumnName("PhysicalCharacteristicsAndUseOfFacilities");
-
                             b1.Property<string>("PlanningPermissionNotObtainedReason")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("PlanningPermissionNotObtainedReason");
 
@@ -2948,22 +3024,27 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("PlanningPermissionRequired");
 
                             b1.Property<string>("ProposedAdmissionsChanges")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("ProposedAdmissionsChanges");
 
                             b1.Property<string>("PsedImpactMitigation")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("PsedImpactMitigation");
 
                             b1.Property<string>("PublicSectorEqualityDutyStatement")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("PublicSectorEqualityDutyStatement");
 
                             b1.Property<string>("PupilEquityConsiderations")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("PupilEquityConsiderations");
 
                             b1.Property<string>("ReligiousBodyConsentNotSecuredReason")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("ReligiousBodyConsentNotSecuredReason");
 
@@ -2980,6 +3061,7 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("ReligiousBodyConsentSecuredEvidenceFileIds");
 
                             b1.Property<string>("RemovingSixthForm")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("RemovingSixthForm");
 
@@ -2987,19 +3069,82 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnType("bit")
                                 .HasColumnName("RequestAdmissionsVariation");
 
+                            b1.Property<string>("SatelliteSiteAccessibilityReason")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteAccessibilityReason");
+
+                            b1.Property<string>("SatelliteSiteAccommodationAgreementReason")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteAccommodationAgreementReason");
+
+                            b1.Property<string>("SatelliteSiteAdmissionChangesReason")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteAdmissionChangesReason");
+
+                            b1.Property<string>("SatelliteSiteCapacityReason")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteCapacityReason");
+
                             b1.Property<string>("SatelliteSiteChangeType")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SatelliteSiteChangeType");
+
+                            b1.Property<string>("SatelliteSiteCurriculumSuitabilityReason")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteCurriculumSuitabilityReason");
+
+                            b1.Property<string>("SatelliteSiteFacilitiesUse")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteFacilitiesUse");
+
+                            b1.Property<string>("SatelliteSiteMainstreamSupportReason")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteMainstreamSupportReason");
+
+                            b1.Property<string>("SatelliteSiteParentAndPupilViews")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteParentAndPupilViews");
+
+                            b1.Property<string>("SatelliteSiteProvisionManagement")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteProvisionManagement");
+
+                            b1.Property<string>("SatelliteSitePupilMovementReason")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSitePupilMovementReason");
+
+                            b1.Property<string>("SatelliteSiteSafeguardingResponsibility")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteSafeguardingResponsibility");
+
+                            b1.Property<string>("SatelliteSiteUse")
+                                .HasMaxLength(5000)
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("SatelliteSiteUse");
 
                             b1.Property<bool?>("SatelliteSiteUsedForSpecialSchoolProvision")
                                 .HasColumnType("bit")
                                 .HasColumnName("SatelliteSiteUsedForSpecialSchoolProvision");
 
                             b1.Property<string>("SenMainstreamPupilPlaceChangeType")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SenMainstreamPupilPlaceChangeType");
 
                             b1.Property<string>("SenProvision")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SenProvision");
 
@@ -3012,26 +3157,27 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("SignificantChangeDate");
 
                             b1.Property<string>("SignificantChangeDescriptionAndRationale")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SignificantChangeDescriptionAndRationale");
 
-                            b1.Property<string>("SpecialSchoolSatelliteProvisionDetails")
-                                .HasColumnType("nvarchar(max)")
-                                .HasColumnName("SpecialSchoolSatelliteProvisionDetails");
-
                             b1.Property<string>("SpecialistBaseChangeType")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SpecialistBaseChangeType");
 
                             b1.Property<string>("SpecialistBaseCurriculumOffer")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SpecialistBaseCurriculumOffer");
 
                             b1.Property<string>("SpecialistBaseParentalEngagement")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SpecialistBaseParentalEngagement");
 
                             b1.Property<string>("SpecialistBasePupilOutcomesAndProgress")
+                                .HasMaxLength(5000)
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("SpecialistBasePupilOutcomesAndProgress");
 
@@ -3056,6 +3202,10 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnName("ThreeWeekConsultationCompleted");
 
                             b1.HasKey("SignificantChangeProjectId");
+
+                            b1.HasIndex("ApplicationId")
+                                .IsUnique()
+                                .HasFilter("[ApplicationId] IS NOT NULL");
 
                             b1.ToTable("SignificantChangeProject", "academisation");
 
