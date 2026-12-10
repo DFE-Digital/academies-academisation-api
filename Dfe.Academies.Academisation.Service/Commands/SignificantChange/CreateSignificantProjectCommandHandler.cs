@@ -3,6 +3,8 @@ using Dfe.Academies.Academisation.Core.Utils;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 using Dfe.Academies.Academisation.IService.Query;
 using Dfe.Academies.Academisation.IService.ServiceModels.SignificantChange;
+using GovUK.Dfe.CoreLibs.Contracts.Academies.V4.Establishments;
+using GovUK.Dfe.CoreLibs.Contracts.Academies.V4.Trusts;
 using Dfe.Academies.Academisation.Service.Mappers.SignificantChange;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -22,95 +24,16 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 		public async Task<CreateResult> Handle(CreateSignificantProjectCommand command, CancellationToken cancellationToken)
 		{
 			DateTime now = dateTimeProvider.Now;
-			int attemptNumber = await importLogRepository.CountForApplicationId(command.ApplicationId, cancellationToken) + 1;
-			var importLog = SignificantChangeApplicationImportLog.CreateReceived(
-				command.ApplicationId,
-				command.ApplicationReference,
-				command.SourceMessageId,
-				command.SourceMessageSchemaVersion,
-				attemptNumber,
-				now);
+			SignificantChangeApplicationImportLog importLog = await CreateAndPersistImportLog(command, now, cancellationToken);
 
-			importLogRepository.Insert(importLog);
-			await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-
-			var project = await significantChangeProjectRepository.GetByApplicationId(command.ApplicationId, cancellationToken);
-			bool isIdempotentRequest = project is not null;
-
-			if (project is null)
+			ProjectResolution projectResolution = await ResolveProject(command, importLog, now, cancellationToken);
+			if (projectResolution.FailureResult is not null)
 			{
-				if (string.IsNullOrWhiteSpace(command.Route))
-				{
-					logger.LogWarning("Type of significant change missing for application {ApplicationId}", command.ApplicationId);
-					return await RecordEssentialFailureAndReturn(
-						importLog,
-						new ValidationError("Route", "Type of significant change is missing"),
-						command,
-						cancellationToken);
-				}
-
-				var trust = await academiesQueryService.GetTrust(command.TrustUkprn);
-				if (trust is null)
-				{
-					logger.LogWarning("Trust with UKPRN {Ukprn} not found", command.TrustUkprn);
-					return await RecordEssentialFailureAndReturn(
-						importLog,
-						new ValidationError("TrustUkprn", $"Trust with UKPRN {command.TrustUkprn} not found"),
-						command,
-						cancellationToken);
-				}
-
-				var establishment = await academiesQueryService.GetEstablishment(command.Urn);
-				if (establishment is null)
-				{
-					logger.LogWarning("School with URN {Urn} not found", command.Urn);
-					return await RecordEssentialFailureAndReturn(
-						importLog,
-						new ValidationError("Urn", $"School with URN {command.Urn} not found"),
-						command,
-						cancellationToken);
-				}
-
-				project = SignificantChangeProject.Create(
-					new SignificantChangeProjectOptions(
-						command.Urn,
-						command.Tier,
-						trust.Name,
-						command.TrustUkprn,
-						command.Route,
-						establishment.Name,
-						establishment.LocalAuthorityName,
-						trust.CompaniesHouseNumber,
-						establishment.Gor.Name),
-					now);
-
-				project.SetTrustApplication(new SignificantChangeTrustApplication
-				{
-					ApplicationId = command.ApplicationId,
-					ApplicationReference = command.ApplicationReference
-				});
-
-				significantChangeProjectRepository.Insert(project);
-
-				try
-				{
-					await significantChangeProjectRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-				}
-				catch (DbUpdateException ex) when (IsApplicationIdUniquenessViolation(ex))
-				{
-					if (logger.IsEnabled(LogLevel.Information))
-					{
-						logger.LogInformation(ex, "Project already exists for application {ApplicationId}. Handling as idempotent retry.", command.ApplicationId);
-					}
-					project = await significantChangeProjectRepository.GetByApplicationId(command.ApplicationId, cancellationToken);
-					if (project is null)
-					{
-						throw;
-					}
-
-					isIdempotentRequest = true;
-				}
+				return projectResolution.FailureResult;
 			}
+
+			SignificantChangeProject project = projectResolution.Project!;
+			bool isIdempotentRequest = projectResolution.IsIdempotentRequest;
 
 			if (project.ApplicationImportStatus == SignificantChangeApplicationImportStatus.Succeeded)
 			{
@@ -141,6 +64,130 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 			return BuildSuccessResult(project, importLog.Id, null, isIdempotentRequest);
 		}
 
+		private async Task<SignificantChangeApplicationImportLog> CreateAndPersistImportLog(
+			CreateSignificantProjectCommand command,
+			DateTime now,
+			CancellationToken cancellationToken)
+		{
+			int attemptNumber = await importLogRepository.CountForApplicationId(command.ApplicationId, cancellationToken) + 1;
+			var importLog = SignificantChangeApplicationImportLog.CreateReceived(
+				command.ApplicationId,
+				command.ApplicationReference,
+				command.SourceMessageId,
+				command.SourceMessageSchemaVersion,
+				attemptNumber,
+				now);
+
+			importLogRepository.Insert(importLog);
+			await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+
+			return importLog;
+		}
+
+		private async Task<ProjectResolution> ResolveProject(
+			CreateSignificantProjectCommand command,
+			SignificantChangeApplicationImportLog importLog,
+			DateTime now,
+			CancellationToken cancellationToken)
+		{
+			SignificantChangeProject? project = await significantChangeProjectRepository.GetByApplicationId(command.ApplicationId, cancellationToken);
+			if (project is not null)
+			{
+				return new ProjectResolution(project, true, null);
+			}
+
+			if (string.IsNullOrWhiteSpace(command.Route))
+			{
+				logger.LogWarning("Type of significant change missing for application {ApplicationId}", command.ApplicationId);
+				CreateResult routeFailure = await RecordEssentialFailureAndReturn(
+					importLog,
+					new ValidationError("Route", "Type of significant change is missing"),
+					command,
+					cancellationToken);
+
+				return new ProjectResolution(null, false, routeFailure);
+			}
+
+			var trust = await academiesQueryService.GetTrust(command.TrustUkprn);
+			if (trust is null)
+			{
+				logger.LogWarning("Trust with UKPRN {Ukprn} not found", command.TrustUkprn);
+				CreateResult trustFailure = await RecordEssentialFailureAndReturn(
+					importLog,
+					new ValidationError("TrustUkprn", $"Trust with UKPRN {command.TrustUkprn} not found"),
+					command,
+					cancellationToken);
+
+				return new ProjectResolution(null, false, trustFailure);
+			}
+
+			var establishment = await academiesQueryService.GetEstablishment(command.Urn);
+			if (establishment is null)
+			{
+				logger.LogWarning("School with URN {Urn} not found", command.Urn);
+				CreateResult establishmentFailure = await RecordEssentialFailureAndReturn(
+					importLog,
+					new ValidationError("Urn", $"School with URN {command.Urn} not found"),
+					command,
+					cancellationToken);
+
+				return new ProjectResolution(null, false, establishmentFailure);
+			}
+
+			ProjectCreationResult creationResult = await CreateProject(command, trust, establishment, now, cancellationToken);
+			return new ProjectResolution(creationResult.Project, creationResult.IsIdempotentRequest, null);
+		}
+
+		private async Task<ProjectCreationResult> CreateProject(
+			CreateSignificantProjectCommand command,
+			TrustDto trust,
+			EstablishmentDto establishment,
+			DateTime now,
+			CancellationToken cancellationToken)
+		{
+			SignificantChangeProject project = SignificantChangeProject.Create(
+				new SignificantChangeProjectOptions(
+					command.Urn,
+					command.Tier,
+					trust.Name,
+					command.TrustUkprn,
+					command.Route,
+					establishment.Name,
+					establishment.LocalAuthorityName,
+					trust.CompaniesHouseNumber,
+					establishment.Gor.Name),
+				now);
+
+			project.SetTrustApplication(new SignificantChangeTrustApplication
+			{
+				ApplicationId = command.ApplicationId,
+				ApplicationReference = command.ApplicationReference
+			});
+
+			significantChangeProjectRepository.Insert(project);
+
+			try
+			{
+				await significantChangeProjectRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+				return new ProjectCreationResult(project, false);
+			}
+			catch (DbUpdateException ex) when (IsApplicationIdUniquenessViolation(ex))
+			{
+				if (logger.IsEnabled(LogLevel.Information))
+				{
+					logger.LogInformation(ex, "Project already exists for application {ApplicationId}. Handling as idempotent retry.", command.ApplicationId);
+				}
+
+				SignificantChangeProject? existingProject = await significantChangeProjectRepository.GetByApplicationId(command.ApplicationId, cancellationToken);
+				if (existingProject is null)
+				{
+					throw;
+				}
+
+				return new ProjectCreationResult(existingProject, true);
+			}
+		}
+
 		private async Task<CreateResult> RecordEssentialFailureAndReturn(
 			SignificantChangeApplicationImportLog importLog,
 			ValidationError validationError,
@@ -162,6 +209,15 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 		{
 			return ex.InnerException?.Message.Contains("IX_SignificantChangeProject_ApplicationId", StringComparison.OrdinalIgnoreCase) == true;
 		}
+
+		private sealed record ProjectResolution(
+			SignificantChangeProject? Project,
+			bool IsIdempotentRequest,
+			CreateResult? FailureResult);
+
+		private sealed record ProjectCreationResult(
+			SignificantChangeProject Project,
+			bool IsIdempotentRequest);
 
 		private static CreateSuccessResult<SignificantChangeProjectResponse> BuildSuccessResult(
 			SignificantChangeProject project,
