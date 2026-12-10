@@ -23,6 +23,7 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 			CancellationToken cancellationToken);
 
 		Task<SignificantChangeProject?> GetSignificantChangeProjectById(int id, CancellationToken cancellationToken);
+		Task<SignificantChangeProject?> GetByApplicationId(string applicationId, CancellationToken cancellationToken);
 		Task<SignificantChangeFilterParameters> GetFilterParameters(CancellationToken cancellationToken);
         Task<List<SignificantChangeProject>> GetProjectsToSendToCompleteAsync(CancellationToken cancellationToken);
     }

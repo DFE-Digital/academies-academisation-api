@@ -59,6 +59,7 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 	public DbSet<ProjectGroup> ProjectGroups { get; set; } = null!;
 
 	public DbSet<SignificantChangeProject> SignificantChangeProjects { get; set; } = null!;
+	public DbSet<SignificantChangeApplicationImportLog> SignificantChangeApplicationImportLogs { get; set; } = null!;
 
 	public override int SaveChanges()
 	{
@@ -273,6 +274,7 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 		}
 
 		modelBuilder.Entity<SignificantChangeProject>(ConfigureSignificantChangeProject);
+		modelBuilder.Entity<SignificantChangeApplicationImportLog>(ConfigureSignificantChangeApplicationImportLog);
 
 		base.OnModelCreating(modelBuilder);
 	}
@@ -282,6 +284,20 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 	{
 		completeTransmissionLogConfiguration.ToTable("CompleteTransmissionLog", DEFAULT_SCHEMA);
 		completeTransmissionLogConfiguration.HasKey(x => x.Id);
+	}
+
+	private static void ConfigureSignificantChangeApplicationImportLog(
+		EntityTypeBuilder<SignificantChangeApplicationImportLog> significantChangeApplicationImportLogConfiguration)
+	{
+		significantChangeApplicationImportLogConfiguration.ToTable("SignificantChangeApplicationImportLog", DEFAULT_SCHEMA);
+		significantChangeApplicationImportLogConfiguration.HasKey(x => x.Id);
+		significantChangeApplicationImportLogConfiguration.Property(x => x.ApplicationId).HasMaxLength(200).IsRequired();
+		significantChangeApplicationImportLogConfiguration.Property(x => x.ApplicationReference).HasMaxLength(200).IsRequired();
+		significantChangeApplicationImportLogConfiguration.Property(x => x.ServiceBusMessageId).HasMaxLength(200);
+		significantChangeApplicationImportLogConfiguration.Property(x => x.MessageSchemaVersion).HasMaxLength(50);
+		significantChangeApplicationImportLogConfiguration.Property(x => x.Status).HasConversion<string>().HasMaxLength(50).IsRequired();
+		significantChangeApplicationImportLogConfiguration.HasIndex(x => x.ApplicationId);
+		significantChangeApplicationImportLogConfiguration.HasIndex(x => x.SignificantChangeProjectId);
 	}
 
 	private void ConfigureProjectGroup(EntityTypeBuilder<ProjectGroup> builder)
@@ -996,13 +1012,12 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 		significantChangeConfiguration.Property(p => p.AssignedUserFullName).HasColumnName("AssignedUserFullName");
 		significantChangeConfiguration.Property(p => p.Tier).HasColumnName("Tier").IsRequired();
 		significantChangeConfiguration.Property(p => p.TypeOfSignificantChange).HasColumnName("TypeOfSignificantChange").IsRequired();
-		significantChangeConfiguration.Property(p => p.ApplicationId).HasColumnName("ApplicationId");
-		significantChangeConfiguration.Property(p => p.ApplicationReference).HasColumnName("ApplicationReference");
 		significantChangeConfiguration.Property(p => p.TrustUkprn).HasColumnName("TrustUkprn").IsRequired();
 		significantChangeConfiguration.Property(p => p.TrustName).HasColumnName("TrustName").IsRequired();
 		significantChangeConfiguration.Property(p => p.LocalAuthorityName).HasColumnName("LocalAuthorityName");
 		significantChangeConfiguration.Property(p => p.CompaniesHouseNumber).HasColumnName("CompaniesHouseNumber");
 		significantChangeConfiguration.Property(p => p.RegionName).HasColumnName("RegionName");
+		significantChangeConfiguration.Property(p => p.ApplicationImportStatus).HasColumnName("ApplicationImportStatus").HasConversion<string>().HasMaxLength(50).IsRequired();
 
 		significantChangeConfiguration.OwnsOne(p => p.Details, details =>
 		{
@@ -1092,6 +1107,97 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 			details.Property(d => d.AcademyPerformanceConcernsAdditionalInformation).HasColumnName("AcademyPerformanceConcernsAdditionalInformation");
 			details.Property(d => d.AcademyPerformanceConcernsSupportingEvidence).HasColumnName("AcademyPerformanceConcernsSupportingEvidence");
 		});
+
+		significantChangeConfiguration.OwnsOne(p => p.TrustApplication, trustApplication =>
+		{
+			trustApplication.Property(t => t.ApplicationId).HasColumnName("ApplicationId");
+			trustApplication.Property(t => t.ApplicationReference).HasColumnName("ApplicationReference");
+			trustApplication.Property(t => t.SubmittedByUserId).HasColumnName("SubmittedByUserId");
+			trustApplication.Property(t => t.SubmittedByEmail).HasColumnName("SubmittedByEmail");
+			trustApplication.Property(t => t.SubmittedByFullName).HasColumnName("SubmittedByFullName");
+			trustApplication.Property(t => t.SubmittedOn).HasColumnName("SubmittedOn").HasColumnType("datetimeoffset");
+			trustApplication.Property(t => t.SignificantChangeDate).HasColumnName("SignificantChangeDate").HasColumnType("date");
+			trustApplication.Property(t => t.SignificantChangeAlreadyMade).HasColumnName("SignificantChangeAlreadyMade");
+			trustApplication.Property(t => t.RequestAdmissionsVariation).HasColumnName("RequestAdmissionsVariation");
+			trustApplication.Property(t => t.ProposedAdmissionsChanges).HasColumnName("ProposedAdmissionsChanges").HasMaxLength(5000);
+			trustApplication.Property(t => t.DraftAdmissionsArrangementsFileIds).HasColumnName("DraftAdmissionsArrangementsFileIds").HasConversion(new JsonStringListValueConverter(), new NullableStringListValueComparer());
+			trustApplication.Property(t => t.NewSixthFormWithoutExternalPan).HasColumnName("NewSixthFormWithoutExternalPan");
+			trustApplication.Property(t => t.ThreeWeekConsultationCompleted).HasColumnName("ThreeWeekConsultationCompleted");
+			trustApplication.Property(t => t.ConsultationStartDate).HasColumnName("ConsultationStartDate").HasColumnType("date");
+			trustApplication.Property(t => t.ConsultationEndDate).HasColumnName("ConsultationEndDate").HasColumnType("date");
+			trustApplication.Property(t => t.ConsultationOutcomesSummary).HasColumnName("ConsultationOutcomesSummary").HasMaxLength(5000);
+			trustApplication.Property(t => t.ConsultationEvidenceFileIds).HasColumnName("ConsultationEvidenceFileIds").HasConversion(new JsonStringListValueConverter(), new NullableStringListValueComparer());
+			trustApplication.Property(t => t.LocalAuthorityRaisedAnyObjections).HasColumnName("LocalAuthorityRaisedAnyObjections");
+			trustApplication.Property(t => t.LocalAuthorityObjections).HasColumnName("LocalAuthorityObjections").HasMaxLength(5000);
+			trustApplication.Property(t => t.NoLocalAuthorityObjectionsEvidenceFileIds).HasColumnName("NoLocalAuthorityObjectionsEvidenceFileIds").HasConversion(new JsonStringListValueConverter(), new NullableStringListValueComparer());
+			trustApplication.Property(t => t.ReligiousBodyConsentRequired).HasColumnName("ReligiousBodyConsentRequired");
+			trustApplication.Property(t => t.ReligiousBodyConsentSecured).HasColumnName("ReligiousBodyConsentSecured");
+			trustApplication.Property(t => t.ReligiousBodyConsentSecuredEvidenceFileIds).HasColumnName("ReligiousBodyConsentSecuredEvidenceFileIds").HasConversion(new JsonStringListValueConverter(), new NullableStringListValueComparer());
+			trustApplication.Property(t => t.ReligiousBodyConsentNotSecuredReason).HasColumnName("ReligiousBodyConsentNotSecuredReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.RemovingSixthForm).HasColumnName("RemovingSixthForm").HasMaxLength(5000);
+			trustApplication.Property(t => t.SpecialistBaseParentalEngagement).HasColumnName("SpecialistBaseParentalEngagement").HasMaxLength(5000);
+			trustApplication.Property(t => t.InspectionInLastTwoMonths).HasColumnName("InspectionInLastTwoMonths");
+			trustApplication.Property(t => t.OfstedOutcomeIfKnown).HasColumnName("OfstedOutcomeIfKnown").HasMaxLength(5000);
+			trustApplication.Property(t => t.ChangeImpactSenProvision).HasColumnName("ChangeImpactSenProvision");
+			trustApplication.Property(t => t.SenProvision).HasColumnName("SenProvision").HasMaxLength(5000);
+			trustApplication.Property(t => t.SignificantChangeDescriptionAndRationale).HasColumnName("SignificantChangeDescriptionAndRationale").HasMaxLength(5000);
+			trustApplication.Property(t => t.SpecialistBaseCurriculumOffer).HasColumnName("SpecialistBaseCurriculumOffer").HasMaxLength(5000);
+			trustApplication.Property(t => t.SpecialistBasePupilOutcomesAndProgress).HasColumnName("SpecialistBasePupilOutcomesAndProgress").HasMaxLength(5000);
+			trustApplication.Property(t => t.LocalAreaSendPlanIntegration).HasColumnName("LocalAreaSendPlanIntegration").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteChangeType).HasColumnName("SatelliteSiteChangeType").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteUse).HasColumnName("SatelliteSiteUse").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteAdmissionChangesReason).HasColumnName("SatelliteSiteAdmissionChangesReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSitePupilMovementReason).HasColumnName("SatelliteSitePupilMovementReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteFacilitiesUse).HasColumnName("SatelliteSiteFacilitiesUse").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteAccessibilityReason).HasColumnName("SatelliteSiteAccessibilityReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteCapacityReason).HasColumnName("SatelliteSiteCapacityReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteCurriculumSuitabilityReason).HasColumnName("SatelliteSiteCurriculumSuitabilityReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.GovernanceAndLeadership).HasColumnName("GovernanceAndLeadership").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteUsedForSpecialSchoolProvision).HasColumnName("SatelliteSiteUsedForSpecialSchoolProvision");
+			trustApplication.Property(t => t.SatelliteSiteProvisionManagement).HasColumnName("SatelliteSiteProvisionManagement").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteSafeguardingResponsibility).HasColumnName("SatelliteSiteSafeguardingResponsibility").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteMainstreamSupportReason).HasColumnName("SatelliteSiteMainstreamSupportReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteAccommodationAgreementReason).HasColumnName("SatelliteSiteAccommodationAgreementReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.SatelliteSiteParentAndPupilViews).HasColumnName("SatelliteSiteParentAndPupilViews").HasMaxLength(5000);
+			trustApplication.Property(t => t.SpecialistBaseChangeType).HasColumnName("SpecialistBaseChangeType").HasMaxLength(5000);
+			trustApplication.Property(t => t.LocalAuthorityPlacements).HasColumnName("LocalAuthorityPlacements").HasMaxLength(5000);
+			trustApplication.Property(t => t.IntegrationWithSchoolCommunity).HasColumnName("IntegrationWithSchoolCommunity").HasMaxLength(5000);
+			trustApplication.Property(t => t.LargeSpecialistBaseJustification).HasColumnName("LargeSpecialistBaseJustification").HasMaxLength(5000);
+			trustApplication.Property(t => t.EligibleForInterventionMeasures).HasColumnName("EligibleForInterventionMeasures");
+			trustApplication.Property(t => t.EligibleForInterventionMeasuresReason).HasColumnName("EligibleForInterventionMeasuresReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.ContinueMeetIndependentSchoolStandards).HasColumnName("ContinueMeetIndependentSchoolStandards");
+			trustApplication.Property(t => t.NotMeetIndependentSchoolStandardsReason).HasColumnName("NotMeetIndependentSchoolStandardsReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.ContinueComplyWithFireSafetyOrder).HasColumnName("ContinueComplyWithFireSafetyOrder");
+			trustApplication.Property(t => t.NotComplyWithFireSafetyOrderReason).HasColumnName("NotComplyWithFireSafetyOrderReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.SenMainstreamPupilPlaceChangeType).HasColumnName("SenMainstreamPupilPlaceChangeType").HasMaxLength(5000);
+			trustApplication.Property(t => t.PublicSectorEqualityDutyStatement).HasColumnName("PublicSectorEqualityDutyStatement").HasMaxLength(5000);
+			trustApplication.Property(t => t.PsedImpactMitigation).HasColumnName("PsedImpactMitigation").HasMaxLength(5000);
+			trustApplication.Property(t => t.PupilEquityConsiderations).HasColumnName("PupilEquityConsiderations").HasMaxLength(5000);
+			trustApplication.Property(t => t.LandTransactionProposalRequired).HasColumnName("LandTransactionProposalRequired");
+			trustApplication.Property(t => t.LandTransactionProposalSubmitted).HasColumnName("LandTransactionProposalSubmitted");
+			trustApplication.Property(t => t.LandTransactionProposalNotSubmittedReason).HasColumnName("LandTransactionProposalNotSubmittedReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.PlanningPermissionRequired).HasColumnName("PlanningPermissionRequired");
+			trustApplication.Property(t => t.PlanningPermissionObtained).HasColumnName("PlanningPermissionObtained");
+			trustApplication.Property(t => t.PlanningPermissionNotObtainedReason).HasColumnName("PlanningPermissionNotObtainedReason").HasMaxLength(5000);
+			trustApplication.Property(t => t.FundingRequired).HasColumnName("FundingRequired");
+			trustApplication.Property(t => t.FundingSecured).HasColumnName("FundingSecured");
+			trustApplication.Property(t => t.FundingDetails).HasColumnName("FundingDetails").HasMaxLength(5000);
+			trustApplication.HasIndex(t => t.ApplicationId).IsUnique().HasFilter("[ApplicationId] IS NOT NULL");
+		});
+	}
+}
+
+public class JsonStringListValueConverter() : ValueConverter<List<string>?, string?>(
+	v => v == null ? null : JsonSerializer.Serialize(v, (JsonSerializerOptions)null!),
+	v => v == null ? null : JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions)null!));
+
+public class NullableStringListValueComparer : ValueComparer<List<string>?>
+{
+	public NullableStringListValueComparer() : base(
+		(c1, c2) => c1 == null ? c2 == null : c2 != null && c1.SequenceEqual(c2),
+		c => c == null ? 0 : c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+		c => c == null ? null : c.ToList())
+	{
 	}
 }
 

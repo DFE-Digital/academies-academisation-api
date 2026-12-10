@@ -138,6 +138,11 @@ namespace Dfe.Academies.Academisation.Data.Repositories
 			return await dbSet.SingleOrDefaultAsync(project => project.Id == id, cancellationToken);
 		}
 
+		public Task<SignificantChangeProject?> GetByApplicationId(string applicationId, CancellationToken cancellationToken)
+		{
+			return dbSet.SingleOrDefaultAsync(project => project.TrustApplication.ApplicationId == applicationId, cancellationToken);
+		}
+
 		public async Task<SignificantChangeFilterParameters> GetFilterParameters(CancellationToken cancellationToken)
 		{
 			List<string> assignedUsers = (await dbSet

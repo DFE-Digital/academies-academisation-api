@@ -113,6 +113,7 @@ builder.Services.AddScoped<IFormAMatProjectRepository, FormAMatProjectRepository
 builder.Services.AddScoped<IAdvisoryBoardDecisionRepository, AdvisoryBoardDecisionRepository>();
 builder.Services.AddScoped<IOpeningDateHistoryRepository, OpeningDateHistoryRepository>();
 builder.Services.AddScoped<ICompleteTransmissionLogRepository, CompleteTransmissionLogRepository>();
+builder.Services.AddScoped<ISignificantChangeApplicationImportLogRepository, SignificantChangeApplicationImportLogRepository>();
 
 // Queries and services
 builder.Services.AddScoped<IApplicationSubmissionService, ApplicationSubmissionService>();

@@ -262,8 +262,7 @@ public static class SeedProject
 
 		string assignedUser = Pick(ProjectConsts.CaseWorkers);
 		if (NextBool(0.6)) project.AssignUser(Guid.NewGuid(), $"{ToEmailLocalPart(assignedUser)}@education.gov.uk", assignedUser);
-		project.ApplicationId = $"SC-{DateTime.UtcNow:yyyy}-{index + 1:0000}";
-		project.ApplicationReference = $"SC_{NextInt(10000, 99999)}";
+		project.SetTrustApplication($"SC-{DateTime.UtcNow:yyyy}-{index + 1:0000}", $"SC_{NextInt(10000, 99999)}");
 
 		var proposedDecisionDate = Optional(DateTime.UtcNow.Date.AddDays(NextInt(14, 180)));
 		var proposedChangeDate = Optional(proposedDecisionDate?.AddDays(NextInt(45, 240)));
