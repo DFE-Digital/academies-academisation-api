@@ -193,6 +193,33 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 		}
 
 		[Fact]
+		public async Task Handle_TypeOfSignificantChangeMissing_ReturnsValidationErrorAndDoesNotPersist()
+		{
+			var handler = CreateHandler();
+			var request = CreateValidCommand() with { Route = string.Empty };
+			CancellationToken cancellationToken = default;
+			var result = await handler.Handle(request, cancellationToken);
+
+			_mockLogger.Verify(
+				x => x.Log(
+					LogLevel.Warning,
+					It.IsAny<EventId>(),
+					It.Is<It.IsAnyType>((v, t) => v.ToString()!.Contains($"Type of significant change missing for application {request.ApplicationId}")),
+					null,
+					It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+				Times.Once);
+
+			result.Should().BeOfType<CreateValidationErrorResult>();
+			((CreateValidationErrorResult)result).ValidationErrors
+				.Should().ContainSingle(e => e.PropertyName == "Route");
+
+			_mockAcademiesQueryService.Verify(x => x.GetTrust(It.IsAny<string>()), Times.Never);
+			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
+			_mockTransmissionLogRepository.Verify(x =>
+				x.UnitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
+		}
+
+		[Fact]
 		public async Task Handle_TrustNotFound_ReturnsValidationErrorAndDoesNotPersist()
 		{
 			_mockAcademiesQueryService.Setup(x => x.GetTrust(trustUkprn))

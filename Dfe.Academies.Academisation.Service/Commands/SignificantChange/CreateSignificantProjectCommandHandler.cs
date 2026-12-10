@@ -41,6 +41,16 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 
 			if (project is null)
 			{
+				if (string.IsNullOrWhiteSpace(command.Route))
+				{
+					logger.LogWarning("Type of significant change missing for application {ApplicationId}", command.ApplicationId);
+					return await RecordEssentialFailureAndReturn(
+						importLog,
+						new ValidationError("Route", "Type of significant change is missing"),
+						command,
+						cancellationToken);
+				}
+
 				var trust = await academiesQueryService.GetTrust(command.TrustUkprn);
 				if (trust is null)
 				{
