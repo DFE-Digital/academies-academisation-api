@@ -10,6 +10,7 @@ using FluentAssertions;
 using GovUK.Dfe.CoreLibs.Contracts.Academies.V4.Establishments;
 using GovUK.Dfe.CoreLibs.Contracts.Academies.V4.Trusts;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moq;
 using Xunit;
 
@@ -23,6 +24,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 		private readonly Mock<IAcademiesQueryService> _mockAcademiesQueryService;
 		private readonly Mock<IDateTimeProvider> _mockDateTimeProvider;
 		private readonly Mock<ILogger<CreateSignificantProjectCommandHandler>> _mockLogger;
+		private readonly IOptions<SignificantChangeImportSimulationOptions> _simulationOptions;
 
 		private static readonly string trustUkprn = "12345678";
 		private static readonly string trustName = "a trust name";
@@ -42,6 +44,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockAcademiesQueryService = _mockRepository.Create<IAcademiesQueryService>();
 			_mockDateTimeProvider = _mockRepository.Create<IDateTimeProvider>();
 			_mockLogger = _mockRepository.Create<ILogger<CreateSignificantProjectCommandHandler>>();
+			_simulationOptions = Options.Create(new SignificantChangeImportSimulationOptions());
 
 			_mockAcademiesQueryService.Setup(x => x.GetTrust(trustUkprn))
 				.ReturnsAsync(new TrustDto() { Name = trustName, CompaniesHouseNumber = companiesHouseNumber });
@@ -64,11 +67,17 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 
 		private CreateSignificantProjectCommandHandler CreateHandler()
 		{
+			return CreateHandler(_simulationOptions);
+		}
+
+		private CreateSignificantProjectCommandHandler CreateHandler(IOptions<SignificantChangeImportSimulationOptions> simulationOptions)
+		{
 			return new CreateSignificantProjectCommandHandler(
 				_mockSignificantChangeProjectRepository.Object,
 				_mockTransmissionLogRepository.Object,
 				_mockAcademiesQueryService.Object,
 				_mockDateTimeProvider.Object,
+				simulationOptions,
 				_mockLogger.Object);
 		}
 
@@ -271,6 +280,40 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
 			_mockTransmissionLogRepository.Verify(x =>
 				x.UnitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
+		}
+
+		[Fact]
+		public async Task Handle_SimulationEnabledAndRouteMatchesTotalFailure_Throws()
+		{
+			IOptions<SignificantChangeImportSimulationOptions> simulationOptions = Options.Create(new SignificantChangeImportSimulationOptions
+			{
+				Enabled = true
+			});
+			var handler = CreateHandler(simulationOptions);
+			var request = CreateValidCommand() with { Route = "Add or remove sixth form" };
+
+			await Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(request, default));
+		}
+
+		[Fact]
+		public async Task Handle_SimulationEnabledAndRouteMatchesSupplementaryFailure_ReturnsSucceededWithWarnings()
+		{
+			_mockSignificantChangeProjectRepository
+				.Setup(x => x.Insert(It.IsAny<SignificantChangeProject>()));
+
+			IOptions<SignificantChangeImportSimulationOptions> simulationOptions = Options.Create(new SignificantChangeImportSimulationOptions
+			{
+				Enabled = true
+			});
+			var handler = CreateHandler(simulationOptions);
+			var request = CreateValidCommand() with { Route = "Add or remove satellite site" };
+
+			var result = await handler.Handle(request, default);
+
+			result.Should().BeOfType<CreateSuccessResult<SignificantChangeProjectResponse>>();
+			CreateSuccessResult<SignificantChangeProjectResponse> successResult = (CreateSuccessResult<SignificantChangeProjectResponse>)result;
+			successResult.Payload.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.Failed);
+			successResult.Payload.ValidationErrorCount.Should().Be(1);
 		}
 
 		private static CreateSignificantProjectCommand CreateValidCommand()

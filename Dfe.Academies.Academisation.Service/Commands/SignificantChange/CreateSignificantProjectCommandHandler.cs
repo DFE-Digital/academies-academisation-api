@@ -9,6 +9,7 @@ using Dfe.Academies.Academisation.Service.Mappers.SignificantChange;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using System.Text.Json;
 
 namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
@@ -18,6 +19,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 		ISignificantChangeApplicationImportLogRepository importLogRepository,
 		IAcademiesQueryService academiesQueryService,
 		IDateTimeProvider dateTimeProvider,
+		IOptions<SignificantChangeImportSimulationOptions> simulationOptions,
 		ILogger<CreateSignificantProjectCommandHandler> logger)
 		: IRequestHandler<CreateSignificantProjectCommand, CreateResult>
 	{
@@ -43,6 +45,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 			}
 
 			List<SignificantChangeApplicationImportError> supplementaryErrors = SignificantChangeSupplementaryImportValidator.Validate(command);
+			AddSimulatedSupplementaryFailureIfConfigured(command, supplementaryErrors);
 			if (supplementaryErrors.Count > 0)
 			{
 				project.MarkApplicationImportFailed();
@@ -96,6 +99,8 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				return new ProjectResolution(project, true, null);
 			}
 
+			ThrowIfSimulatedTotalFailureConfigured(command);
+
 			if (string.IsNullOrWhiteSpace(command.Route))
 			{
 				logger.LogWarning("Type of significant change missing for application {ApplicationId}", command.ApplicationId);
@@ -136,6 +141,42 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 
 			ProjectCreationResult creationResult = await CreateProject(command, trust, establishment, now, cancellationToken);
 			return new ProjectResolution(creationResult.Project, creationResult.IsIdempotentRequest, null);
+		}
+
+		private void ThrowIfSimulatedTotalFailureConfigured(CreateSignificantProjectCommand command)
+		{
+			if (!simulationOptions.Value.Enabled)
+			{
+				return;
+			}
+
+			if (!string.Equals(command.Route, simulationOptions.Value.TotalFailureRoute, StringComparison.OrdinalIgnoreCase))
+			{
+				return;
+			}
+
+			throw new InvalidOperationException($"Simulated significant change total failure for route '{command.Route}'.");
+		}
+
+		private void AddSimulatedSupplementaryFailureIfConfigured(
+			CreateSignificantProjectCommand command,
+			List<SignificantChangeApplicationImportError> supplementaryErrors)
+		{
+			if (!simulationOptions.Value.Enabled)
+			{
+				return;
+			}
+
+			if (!string.Equals(command.Route, simulationOptions.Value.SupplementaryFailureRoute, StringComparison.OrdinalIgnoreCase))
+			{
+				return;
+			}
+
+			supplementaryErrors.Add(
+				new SignificantChangeApplicationImportError(
+					"Simulation",
+					"SIMULATED_SUPPLEMENTARY_FAILURE",
+					$"Simulated supplementary import failure for route '{command.Route}'."));
 		}
 
 		private async Task<ProjectCreationResult> CreateProject(

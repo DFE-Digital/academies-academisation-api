@@ -28,6 +28,7 @@ using Dfe.Academies.Academisation.Service.Commands.Application.School;
 using Dfe.Academies.Academisation.Service.Commands.Legacy.Project;
 using Dfe.Academies.Academisation.Service.Commands.ProjectGroup;
 using Dfe.Academies.Academisation.Service.Commands.ProjectGroup.QueryService;
+using Dfe.Academies.Academisation.Service.Commands.SignificantChange;
 using Dfe.Academies.Academisation.Service.CommandValidations;
 using Dfe.Academies.Academisation.Service.CommandValidations.ProjectGroup;
 using Dfe.Academies.Academisation.Service.Factories;
@@ -97,6 +98,7 @@ builder.Services.AddSwaggerGen(config =>
 builder.Services.AddOptions<AuthenticationConfig>();
 var apiKeysConfiguration = builder.Configuration.GetSection("AuthenticationConfig");
 builder.Services.Configure<AuthenticationConfig>(apiKeysConfiguration);
+builder.Services.Configure<SignificantChangeImportSimulationOptions>(builder.Configuration.GetSection("SignificantChangeImportSimulation"));
 
 // Commands
 builder.Services.AddScoped<IEnrichProjectCommand, EnrichProjectCommand>();
