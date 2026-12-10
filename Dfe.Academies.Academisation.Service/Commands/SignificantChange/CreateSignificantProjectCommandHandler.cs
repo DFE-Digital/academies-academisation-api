@@ -13,7 +13,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 {
 	public class CreateSignificantProjectCommandHandler(
 		ISignificantChangeProjectRepository significantChangeProjectRepository,
-		ISignificantChangeApplicationTransmissionLogRepository transmissionLogRepository,
+		ISignificantChangeApplicationImportLogRepository importLogRepository,
 		IAcademiesQueryService academiesQueryService,
 		IDateTimeProvider dateTimeProvider,
 		ILogger<CreateSignificantProjectCommandHandler> logger)
@@ -24,8 +24,8 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 		public async Task<CreateResult> Handle(CreateSignificantProjectCommand command, CancellationToken cancellationToken)
 		{
 			DateTime now = dateTimeProvider.Now;
-			int attemptNumber = await transmissionLogRepository.CountForApplicationId(command.ApplicationId, cancellationToken) + 1;
-			var transmissionLog = SignificantChangeApplicationTransmissionLog.CreateReceived(
+			int attemptNumber = await importLogRepository.CountForApplicationId(command.ApplicationId, cancellationToken) + 1;
+			var importLog = SignificantChangeApplicationImportLog.CreateReceived(
 				command.ApplicationId,
 				command.ApplicationReference,
 				command.SourceMessageId,
@@ -33,8 +33,8 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				attemptNumber,
 				now);
 
-			transmissionLogRepository.Insert(transmissionLog);
-			await transmissionLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+			importLogRepository.Insert(importLog);
+			await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
 			var project = await significantChangeProjectRepository.GetByApplicationId(command.ApplicationId, cancellationToken);
 			bool isIdempotentRequest = project is not null;
@@ -46,7 +46,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				{
 					logger.LogWarning("Trust with UKPRN {Ukprn} not found", command.TrustUkprn);
 					return await RecordEssentialFailureAndReturn(
-						transmissionLog,
+						importLog,
 						new ValidationError("TrustUkprn", $"Trust with UKPRN {command.TrustUkprn} not found"),
 						command,
 						cancellationToken);
@@ -57,7 +57,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				{
 					logger.LogWarning("School with URN {Urn} not found", command.Urn);
 					return await RecordEssentialFailureAndReturn(
-						transmissionLog,
+						importLog,
 						new ValidationError("Urn", $"School with URN {command.Urn} not found"),
 						command,
 						cancellationToken);
@@ -106,46 +106,46 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 
 			if (project.ApplicationImportStatus == SignificantChangeApplicationImportStatus.Succeeded)
 			{
-				transmissionLog.MarkSucceeded(project.Id, now);
-				await transmissionLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-				return BuildSuccessResult(project, transmissionLog.Id, null, isIdempotentRequest);
+				importLog.MarkSucceeded(project.Id, now);
+				await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+				return BuildSuccessResult(project, importLog.Id, null, isIdempotentRequest);
 			}
 
-			List<SignificantChangeApplicationTransmissionError> supplementaryErrors = ValidateSupplementary(command);
+			List<SignificantChangeApplicationImportError> supplementaryErrors = ValidateSupplementary(command);
 			if (supplementaryErrors.Count > 0)
 			{
 				project.MarkApplicationImportFailed();
-				transmissionLog.MarkSucceededWithWarnings(project.Id, supplementaryErrors, BuildRecoveryPayload(command), now);
+				importLog.MarkSucceededWithWarnings(project.Id, supplementaryErrors, BuildRecoveryPayload(command), now);
 
 				await significantChangeProjectRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-				await transmissionLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+				await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
-				return BuildSuccessResult(project, transmissionLog.Id, supplementaryErrors.Count, isIdempotentRequest);
+				return BuildSuccessResult(project, importLog.Id, supplementaryErrors.Count, isIdempotentRequest);
 			}
 
 			project.SetTrustApplication(command.MapSignificantChangeTrustApplication());
 			project.MarkApplicationImportSucceeded();
-			transmissionLog.MarkSucceeded(project.Id, now);
+			importLog.MarkSucceeded(project.Id, now);
 
 			await significantChangeProjectRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-			await transmissionLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+			await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
-			return BuildSuccessResult(project, transmissionLog.Id, null, isIdempotentRequest);
+			return BuildSuccessResult(project, importLog.Id, null, isIdempotentRequest);
 		}
 
 		private async Task<CreateResult> RecordEssentialFailureAndReturn(
-			SignificantChangeApplicationTransmissionLog transmissionLog,
+			SignificantChangeApplicationImportLog importLog,
 			ValidationError validationError,
 			CreateSignificantProjectCommand command,
 			CancellationToken cancellationToken)
 		{
-			var transmissionError = new SignificantChangeApplicationTransmissionError(
+			var importError = new SignificantChangeApplicationImportError(
 				validationError.PropertyName,
 				"ESSENTIAL_VALIDATION",
 				validationError.ErrorMessage);
 
-			transmissionLog.MarkFailed([transmissionError], BuildRecoveryPayload(command), dateTimeProvider.Now);
-			await transmissionLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
+			importLog.MarkFailed([importError], BuildRecoveryPayload(command), dateTimeProvider.Now);
+			await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
 			return new CreateValidationErrorResult([validationError]);
 		}
@@ -157,7 +157,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 
 		private static CreateSuccessResult<SignificantChangeProjectResponse> BuildSuccessResult(
 			SignificantChangeProject project,
-			int transmissionLogId,
+			int importLogId,
 			int? validationErrorCount,
 			bool isIdempotentRequest)
 		{
@@ -176,21 +176,21 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				ApplicationId = project.TrustApplication.ApplicationId,
 				ApplicationReference = project.TrustApplication.ApplicationReference,
 				ApplicationImportStatus = project.ApplicationImportStatus,
-				SignificantChangeApplicationTransmissionLogId = transmissionLogId,
+				SignificantChangeApplicationImportLogId = importLogId,
 				ValidationErrorCount = validationErrorCount,
 				IsIdempotentRequest = isIdempotentRequest
 			});
 		}
 
-		private static List<SignificantChangeApplicationTransmissionError> ValidateSupplementary(CreateSignificantProjectCommand command)
+		private static List<SignificantChangeApplicationImportError> ValidateSupplementary(CreateSignificantProjectCommand command)
 		{
-			var errors = new List<SignificantChangeApplicationTransmissionError>();
+			var errors = new List<SignificantChangeApplicationImportError>();
 
 			void ValidateNarrative(string propertyName, string? value)
 			{
 				if (value is not null && value.Length > MaxNarrativeLength)
 				{
-					errors.Add(new SignificantChangeApplicationTransmissionError(
+					errors.Add(new SignificantChangeApplicationImportError(
 						propertyName,
 						"MAX_LENGTH_EXCEEDED",
 						$"{propertyName} exceeds the maximum length.",
@@ -211,7 +211,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 					string? value = values[index];
 					if (value is not null && value.Length > MaxNarrativeLength)
 					{
-						errors.Add(new SignificantChangeApplicationTransmissionError(
+						errors.Add(new SignificantChangeApplicationImportError(
 							$"{propertyName}[{index}]",
 							"MAX_LENGTH_EXCEEDED",
 							$"{propertyName}[{index}] exceeds the maximum length.",

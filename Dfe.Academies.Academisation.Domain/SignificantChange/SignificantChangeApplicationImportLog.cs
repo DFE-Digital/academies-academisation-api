@@ -3,13 +3,13 @@ using Dfe.Academies.Academisation.Domain.SeedWork;
 
 namespace Dfe.Academies.Academisation.Domain.SignificantChange;
 
-public class SignificantChangeApplicationTransmissionLog : Entity, IAggregateRoot
+public class SignificantChangeApplicationImportLog : Entity, IAggregateRoot
 {
-	private SignificantChangeApplicationTransmissionLog()
+	private SignificantChangeApplicationImportLog()
 	{
 	}
 
-	private SignificantChangeApplicationTransmissionLog(
+	private SignificantChangeApplicationImportLog(
 		string applicationId,
 		string applicationReference,
 		string? serviceBusMessageId,
@@ -23,7 +23,7 @@ public class SignificantChangeApplicationTransmissionLog : Entity, IAggregateRoo
 		MessageSchemaVersion = messageSchemaVersion;
 		AttemptNumber = attemptNumber;
 		ReceivedAt = receivedAt;
-		Status = SignificantChangeApplicationTransmissionStatus.Received;
+		Status = SignificantChangeApplicationImportLogStatus.Received;
 	}
 
 	public string ApplicationId { get; private set; } = string.Empty;
@@ -32,13 +32,13 @@ public class SignificantChangeApplicationTransmissionLog : Entity, IAggregateRoo
 	public string? MessageSchemaVersion { get; private set; }
 	public int? SignificantChangeProjectId { get; private set; }
 	public int AttemptNumber { get; private set; }
-	public SignificantChangeApplicationTransmissionStatus Status { get; private set; }
+	public SignificantChangeApplicationImportLogStatus Status { get; private set; }
 	public DateTime ReceivedAt { get; private set; }
 	public DateTime? CompletedAt { get; private set; }
 	public string? ValidationErrorsJson { get; private set; }
 	public string? RecoveryPayloadJson { get; private set; }
 
-	public static SignificantChangeApplicationTransmissionLog CreateReceived(
+	public static SignificantChangeApplicationImportLog CreateReceived(
 		string applicationId,
 		string applicationReference,
 		string? serviceBusMessageId,
@@ -46,7 +46,7 @@ public class SignificantChangeApplicationTransmissionLog : Entity, IAggregateRoo
 		int attemptNumber,
 		DateTime receivedAt)
 	{
-		return new SignificantChangeApplicationTransmissionLog(
+		return new SignificantChangeApplicationImportLog(
 			applicationId,
 			applicationReference,
 			serviceBusMessageId,
@@ -58,7 +58,7 @@ public class SignificantChangeApplicationTransmissionLog : Entity, IAggregateRoo
 	public void MarkSucceeded(int projectId, DateTime completedAt)
 	{
 		SignificantChangeProjectId = projectId;
-		Status = SignificantChangeApplicationTransmissionStatus.Succeeded;
+		Status = SignificantChangeApplicationImportLogStatus.Succeeded;
 		CompletedAt = completedAt;
 		ValidationErrorsJson = null;
 		RecoveryPayloadJson = null;
@@ -66,23 +66,23 @@ public class SignificantChangeApplicationTransmissionLog : Entity, IAggregateRoo
 
 	public void MarkSucceededWithWarnings(
 		int projectId,
-		IReadOnlyCollection<SignificantChangeApplicationTransmissionError> errors,
+		IReadOnlyCollection<SignificantChangeApplicationImportError> errors,
 		string recoveryPayloadJson,
 		DateTime completedAt)
 	{
 		SignificantChangeProjectId = projectId;
-		Status = SignificantChangeApplicationTransmissionStatus.SucceededWithWarnings;
+		Status = SignificantChangeApplicationImportLogStatus.SucceededWithWarnings;
 		CompletedAt = completedAt;
 		ValidationErrorsJson = JsonSerializer.Serialize(errors);
 		RecoveryPayloadJson = recoveryPayloadJson;
 	}
 
 	public void MarkFailed(
-		IReadOnlyCollection<SignificantChangeApplicationTransmissionError> errors,
+		IReadOnlyCollection<SignificantChangeApplicationImportError> errors,
 		string? recoveryPayloadJson,
 		DateTime completedAt)
 	{
-		Status = SignificantChangeApplicationTransmissionStatus.Failed;
+		Status = SignificantChangeApplicationImportLogStatus.Failed;
 		CompletedAt = completedAt;
 		ValidationErrorsJson = JsonSerializer.Serialize(errors);
 		RecoveryPayloadJson = recoveryPayloadJson;

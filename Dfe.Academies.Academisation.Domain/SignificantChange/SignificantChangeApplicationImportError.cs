@@ -1,6 +1,6 @@
 namespace Dfe.Academies.Academisation.Domain.SignificantChange;
 
-public record SignificantChangeApplicationTransmissionError(
+public record SignificantChangeApplicationImportError(
 	string PropertyName,
 	string ErrorCode,
 	string ErrorMessage,

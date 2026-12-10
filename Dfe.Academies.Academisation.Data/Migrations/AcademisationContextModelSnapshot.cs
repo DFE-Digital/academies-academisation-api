@@ -869,7 +869,7 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                     b.ToTable("ProjectGroups", "academisation");
                 });
 
-            modelBuilder.Entity("Dfe.Academies.Academisation.Domain.SignificantChange.SignificantChangeApplicationTransmissionLog", b =>
+            modelBuilder.Entity("Dfe.Academies.Academisation.Domain.SignificantChange.SignificantChangeApplicationImportLog", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -930,7 +930,7 @@ namespace Dfe.Academies.Academisation.Data.Migrations
 
                     b.HasIndex("SignificantChangeProjectId");
 
-                    b.ToTable("SignificantChangeApplicationTransmissionLog", "academisation");
+                    b.ToTable("SignificantChangeApplicationImportLog", "academisation");
                 });
 
             modelBuilder.Entity("Dfe.Academies.Academisation.Domain.SignificantChange.SignificantChangeProject", b =>

@@ -59,7 +59,7 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 	public DbSet<ProjectGroup> ProjectGroups { get; set; } = null!;
 
 	public DbSet<SignificantChangeProject> SignificantChangeProjects { get; set; } = null!;
-	public DbSet<SignificantChangeApplicationTransmissionLog> SignificantChangeApplicationTransmissionLogs { get; set; } = null!;
+	public DbSet<SignificantChangeApplicationImportLog> SignificantChangeApplicationImportLogs { get; set; } = null!;
 
 	public override int SaveChanges()
 	{
@@ -274,7 +274,7 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 		}
 
 		modelBuilder.Entity<SignificantChangeProject>(ConfigureSignificantChangeProject);
-		modelBuilder.Entity<SignificantChangeApplicationTransmissionLog>(ConfigureSignificantChangeApplicationTransmissionLog);
+		modelBuilder.Entity<SignificantChangeApplicationImportLog>(ConfigureSignificantChangeApplicationImportLog);
 
 		base.OnModelCreating(modelBuilder);
 	}
@@ -286,18 +286,18 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 		completeTransmissionLogConfiguration.HasKey(x => x.Id);
 	}
 
-	private static void ConfigureSignificantChangeApplicationTransmissionLog(
-		EntityTypeBuilder<SignificantChangeApplicationTransmissionLog> significantChangeApplicationTransmissionLogConfiguration)
+	private static void ConfigureSignificantChangeApplicationImportLog(
+		EntityTypeBuilder<SignificantChangeApplicationImportLog> significantChangeApplicationImportLogConfiguration)
 	{
-		significantChangeApplicationTransmissionLogConfiguration.ToTable("SignificantChangeApplicationTransmissionLog", DEFAULT_SCHEMA);
-		significantChangeApplicationTransmissionLogConfiguration.HasKey(x => x.Id);
-		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.ApplicationId).HasMaxLength(200).IsRequired();
-		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.ApplicationReference).HasMaxLength(200).IsRequired();
-		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.ServiceBusMessageId).HasMaxLength(200);
-		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.MessageSchemaVersion).HasMaxLength(50);
-		significantChangeApplicationTransmissionLogConfiguration.Property(x => x.Status).HasConversion<string>().HasMaxLength(50).IsRequired();
-		significantChangeApplicationTransmissionLogConfiguration.HasIndex(x => x.ApplicationId);
-		significantChangeApplicationTransmissionLogConfiguration.HasIndex(x => x.SignificantChangeProjectId);
+		significantChangeApplicationImportLogConfiguration.ToTable("SignificantChangeApplicationImportLog", DEFAULT_SCHEMA);
+		significantChangeApplicationImportLogConfiguration.HasKey(x => x.Id);
+		significantChangeApplicationImportLogConfiguration.Property(x => x.ApplicationId).HasMaxLength(200).IsRequired();
+		significantChangeApplicationImportLogConfiguration.Property(x => x.ApplicationReference).HasMaxLength(200).IsRequired();
+		significantChangeApplicationImportLogConfiguration.Property(x => x.ServiceBusMessageId).HasMaxLength(200);
+		significantChangeApplicationImportLogConfiguration.Property(x => x.MessageSchemaVersion).HasMaxLength(50);
+		significantChangeApplicationImportLogConfiguration.Property(x => x.Status).HasConversion<string>().HasMaxLength(50).IsRequired();
+		significantChangeApplicationImportLogConfiguration.HasIndex(x => x.ApplicationId);
+		significantChangeApplicationImportLogConfiguration.HasIndex(x => x.SignificantChangeProjectId);
 	}
 
 	private void ConfigureProjectGroup(EntityTypeBuilder<ProjectGroup> builder)

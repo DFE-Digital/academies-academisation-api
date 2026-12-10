@@ -19,7 +19,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 	{
 		private readonly MockRepository _mockRepository;
 		private readonly Mock<ISignificantChangeProjectRepository> _mockSignificantChangeProjectRepository;
-		private readonly Mock<ISignificantChangeApplicationTransmissionLogRepository> _mockTransmissionLogRepository;
+		private readonly Mock<ISignificantChangeApplicationImportLogRepository> _mockTransmissionLogRepository;
 		private readonly Mock<IAcademiesQueryService> _mockAcademiesQueryService;
 		private readonly Mock<IDateTimeProvider> _mockDateTimeProvider;
 		private readonly Mock<ILogger<CreateSignificantProjectCommandHandler>> _mockLogger;
@@ -38,7 +38,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockRepository = new MockRepository(MockBehavior.Default);
 
 			_mockSignificantChangeProjectRepository = _mockRepository.Create<ISignificantChangeProjectRepository>();
-			_mockTransmissionLogRepository = _mockRepository.Create<ISignificantChangeApplicationTransmissionLogRepository>();
+			_mockTransmissionLogRepository = _mockRepository.Create<ISignificantChangeApplicationImportLogRepository>();
 			_mockAcademiesQueryService = _mockRepository.Create<IAcademiesQueryService>();
 			_mockDateTimeProvider = _mockRepository.Create<IDateTimeProvider>();
 			_mockLogger = _mockRepository.Create<ILogger<CreateSignificantProjectCommandHandler>>();

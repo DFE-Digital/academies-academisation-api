@@ -15,7 +15,7 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.TrustApplication.ApplicationId))
 			.ForMember(destination => destination.ApplicationReference,
 				options => options.MapFrom(source => source.TrustApplication.ApplicationReference))
-			.ForMember(destination => destination.SignificantChangeApplicationTransmissionLogId,
+			.ForMember(destination => destination.SignificantChangeApplicationImportLogId,
 				options => options.Ignore())
 			.ForMember(destination => destination.ValidationErrorCount,
 				options => options.Ignore())

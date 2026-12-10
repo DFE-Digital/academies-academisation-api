@@ -4,8 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Dfe.Academies.Academisation.Data.Repositories;
 
-public class SignificantChangeApplicationTransmissionLogRepository(AcademisationContext context)
-	: GenericRepository<SignificantChangeApplicationTransmissionLog>(context), ISignificantChangeApplicationTransmissionLogRepository
+public class SignificantChangeApplicationImportLogRepository(AcademisationContext context)
+	: GenericRepository<SignificantChangeApplicationImportLog>(context), ISignificantChangeApplicationImportLogRepository
 {
 	private readonly AcademisationContext _context = context;
 

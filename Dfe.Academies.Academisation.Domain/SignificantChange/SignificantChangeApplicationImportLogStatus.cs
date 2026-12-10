@@ -1,6 +1,6 @@
 namespace Dfe.Academies.Academisation.Domain.SignificantChange;
 
-public enum SignificantChangeApplicationTransmissionStatus
+public enum SignificantChangeApplicationImportLogStatus
 {
 	Received,
 	Succeeded,
