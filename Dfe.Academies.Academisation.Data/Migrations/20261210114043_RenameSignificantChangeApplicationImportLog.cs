@@ -16,17 +16,37 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                 schema: "academisation",
                 newName: "SignificantChangeApplicationImportLog");
 
-            migrationBuilder.RenameIndex(
-                name: "IX_SignificantChangeApplicationTransmissionLog_ApplicationId",
-                schema: "academisation",
-                table: "SignificantChangeApplicationImportLog",
-                newName: "IX_SignificantChangeApplicationImportLog_ApplicationId");
+            migrationBuilder.Sql(
+                """
+                IF EXISTS (
+                    SELECT 1
+                    FROM sys.indexes
+                    WHERE name = 'IX_SignificantChangeApplicationTransmissionLog_ApplicationId'
+                      AND object_id = OBJECT_ID('[academisation].[SignificantChangeApplicationImportLog]')
+                )
+                BEGIN
+                    EXEC sp_rename
+                        N'[academisation].[SignificantChangeApplicationImportLog].[IX_SignificantChangeApplicationTransmissionLog_ApplicationId]',
+                        N'IX_SignificantChangeApplicationImportLog_ApplicationId',
+                        N'INDEX';
+                END
+                """);
 
-            migrationBuilder.RenameIndex(
-                name: "IX_SignificantChangeApplicationTransmissionLog_SignificantChangeProjectId",
-                schema: "academisation",
-                table: "SignificantChangeApplicationImportLog",
-                newName: "IX_SignificantChangeApplicationImportLog_SignificantChangeProjectId");
+            migrationBuilder.Sql(
+                """
+                IF EXISTS (
+                    SELECT 1
+                    FROM sys.indexes
+                    WHERE name = 'IX_SignificantChangeApplicationTransmissionLog_SignificantChangeProjectId'
+                      AND object_id = OBJECT_ID('[academisation].[SignificantChangeApplicationImportLog]')
+                )
+                BEGIN
+                    EXEC sp_rename
+                        N'[academisation].[SignificantChangeApplicationImportLog].[IX_SignificantChangeApplicationTransmissionLog_SignificantChangeProjectId]',
+                        N'IX_SignificantChangeApplicationImportLog_SignificantChangeProjectId',
+                        N'INDEX';
+                END
+                """);
         }
 
         /// <inheritdoc />
@@ -37,17 +57,37 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                 schema: "academisation",
                 newName: "SignificantChangeApplicationTransmissionLog");
 
-            migrationBuilder.RenameIndex(
-                name: "IX_SignificantChangeApplicationImportLog_ApplicationId",
-                schema: "academisation",
-                table: "SignificantChangeApplicationTransmissionLog",
-                newName: "IX_SignificantChangeApplicationTransmissionLog_ApplicationId");
+            migrationBuilder.Sql(
+                """
+                IF EXISTS (
+                    SELECT 1
+                    FROM sys.indexes
+                    WHERE name = 'IX_SignificantChangeApplicationImportLog_ApplicationId'
+                      AND object_id = OBJECT_ID('[academisation].[SignificantChangeApplicationTransmissionLog]')
+                )
+                BEGIN
+                    EXEC sp_rename
+                        N'[academisation].[SignificantChangeApplicationTransmissionLog].[IX_SignificantChangeApplicationImportLog_ApplicationId]',
+                        N'IX_SignificantChangeApplicationTransmissionLog_ApplicationId',
+                        N'INDEX';
+                END
+                """);
 
-            migrationBuilder.RenameIndex(
-                name: "IX_SignificantChangeApplicationImportLog_SignificantChangeProjectId",
-                schema: "academisation",
-                table: "SignificantChangeApplicationTransmissionLog",
-                newName: "IX_SignificantChangeApplicationTransmissionLog_SignificantChangeProjectId");
+            migrationBuilder.Sql(
+                """
+                IF EXISTS (
+                    SELECT 1
+                    FROM sys.indexes
+                    WHERE name = 'IX_SignificantChangeApplicationImportLog_SignificantChangeProjectId'
+                      AND object_id = OBJECT_ID('[academisation].[SignificantChangeApplicationTransmissionLog]')
+                )
+                BEGIN
+                    EXEC sp_rename
+                        N'[academisation].[SignificantChangeApplicationTransmissionLog].[IX_SignificantChangeApplicationImportLog_SignificantChangeProjectId]',
+                        N'IX_SignificantChangeApplicationTransmissionLog_SignificantChangeProjectId',
+                        N'INDEX';
+                END
+                """);
         }
     }
 }
