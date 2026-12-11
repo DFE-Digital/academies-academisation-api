@@ -11,10 +11,43 @@ namespace Dfe.Academies.Academisation.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.RenameTable(
-                name: "SignificantChangeApplicationTransmissionLog",
-                schema: "academisation",
-                newName: "SignificantChangeApplicationImportLog");
+            migrationBuilder.Sql(
+                """
+                IF SCHEMA_ID(N'academisation') IS NULL
+                BEGIN
+                    EXEC(N'CREATE SCHEMA [academisation]');
+                END
+                """);
+
+            migrationBuilder.Sql(
+                """
+                IF OBJECT_ID(N'[dbo].[SignificantChangeApplicationImportLog]', N'U') IS NOT NULL
+                   AND OBJECT_ID(N'[academisation].[SignificantChangeApplicationImportLog]', N'U') IS NULL
+                BEGIN
+                    ALTER SCHEMA [academisation] TRANSFER [dbo].[SignificantChangeApplicationImportLog];
+                END
+                """);
+
+            migrationBuilder.Sql(
+                """
+                IF OBJECT_ID(N'[dbo].[SignificantChangeApplicationTransmissionLog]', N'U') IS NOT NULL
+                   AND OBJECT_ID(N'[academisation].[SignificantChangeApplicationTransmissionLog]', N'U') IS NULL
+                BEGIN
+                    ALTER SCHEMA [academisation] TRANSFER [dbo].[SignificantChangeApplicationTransmissionLog];
+                END
+                """);
+
+            migrationBuilder.Sql(
+                """
+                IF OBJECT_ID(N'[academisation].[SignificantChangeApplicationTransmissionLog]', N'U') IS NOT NULL
+                   AND OBJECT_ID(N'[academisation].[SignificantChangeApplicationImportLog]', N'U') IS NULL
+                BEGIN
+                    EXEC sp_rename
+                        N'[academisation].[SignificantChangeApplicationTransmissionLog]',
+                        N'SignificantChangeApplicationImportLog',
+                        N'OBJECT';
+                END
+                """);
 
             migrationBuilder.Sql(
                 """
@@ -52,10 +85,17 @@ namespace Dfe.Academies.Academisation.Data.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.RenameTable(
-                name: "SignificantChangeApplicationImportLog",
-                schema: "academisation",
-                newName: "SignificantChangeApplicationTransmissionLog");
+            migrationBuilder.Sql(
+                """
+                IF OBJECT_ID(N'[academisation].[SignificantChangeApplicationImportLog]', N'U') IS NOT NULL
+                   AND OBJECT_ID(N'[academisation].[SignificantChangeApplicationTransmissionLog]', N'U') IS NULL
+                BEGIN
+                    EXEC sp_rename
+                        N'[academisation].[SignificantChangeApplicationImportLog]',
+                        N'SignificantChangeApplicationTransmissionLog',
+                        N'OBJECT';
+                END
+                """);
 
             migrationBuilder.Sql(
                 """
