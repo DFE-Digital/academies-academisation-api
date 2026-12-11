@@ -5,6 +5,12 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange;
 internal static class SignificantChangeSupplementaryImportValidator
 {
 	private const int MaxNarrativeLength = 5000;
+	private static readonly HashSet<string> ValidPublicSectorEqualityDutyStatements = new(StringComparer.Ordinal)
+	{
+		"unlikelyDisproportionateImpact",
+		"impactsNotDisproportionateOnBalance",
+		"likelyDisproportionateImpact"
+	};
 
 	public static List<SignificantChangeApplicationImportError> Validate(CreateSignificantProjectCommand command)
 	{
@@ -43,6 +49,25 @@ internal static class SignificantChangeSupplementaryImportValidator
 						value.Length));
 				}
 			}
+		}
+
+		void ValidateEnumValue(string propertyName, string? value, IReadOnlySet<string> allowedValues)
+		{
+			if (value is null)
+			{
+				return;
+			}
+
+			if (allowedValues.Contains(value))
+			{
+				return;
+			}
+
+			errors.Add(new SignificantChangeApplicationImportError(
+				propertyName,
+				"INVALID_ENUM_VALUE",
+				$"{propertyName} contains an unsupported value.",
+				string.Join(", ", allowedValues)));
 		}
 
 		ValidateNarrative(nameof(command.SubmittedByEmail), command.SubmittedByEmail);
@@ -91,6 +116,10 @@ internal static class SignificantChangeSupplementaryImportValidator
 		ValidateNarrative(nameof(command.LandTransactionProposalNotSubmittedReason), command.LandTransactionProposalNotSubmittedReason);
 		ValidateNarrative(nameof(command.PlanningPermissionNotObtainedReason), command.PlanningPermissionNotObtainedReason);
 		ValidateNarrative(nameof(command.FundingDetails), command.FundingDetails);
+		ValidateEnumValue(
+			nameof(command.PublicSectorEqualityDutyStatement),
+			command.PublicSectorEqualityDutyStatement,
+			ValidPublicSectorEqualityDutyStatements);
 
 		return errors;
 	}

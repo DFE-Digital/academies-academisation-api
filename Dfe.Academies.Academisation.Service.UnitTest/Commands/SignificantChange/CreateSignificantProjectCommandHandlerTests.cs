@@ -316,6 +316,26 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			successResult.Payload.ValidationErrorCount.Should().Be(1);
 		}
 
+		[Fact]
+		public async Task Handle_InvalidPublicSectorEqualityDutyStatement_ReturnsSucceededWithWarnings()
+		{
+			_mockSignificantChangeProjectRepository
+				.Setup(x => x.Insert(It.IsAny<SignificantChangeProject>()));
+
+			var handler = CreateHandler();
+			var request = CreateValidCommand() with
+			{
+				PublicSectorEqualityDutyStatement = "unknownImpactValue"
+			};
+
+			var result = await handler.Handle(request, default);
+
+			result.Should().BeOfType<CreateSuccessResult<SignificantChangeProjectResponse>>();
+			CreateSuccessResult<SignificantChangeProjectResponse> successResult = (CreateSuccessResult<SignificantChangeProjectResponse>)result;
+			successResult.Payload.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.Failed);
+			successResult.Payload.ValidationErrorCount.Should().Be(1);
+		}
+
 		private static CreateSignificantProjectCommand CreateValidCommand()
 		{
 			return new CreateSignificantProjectCommand(
