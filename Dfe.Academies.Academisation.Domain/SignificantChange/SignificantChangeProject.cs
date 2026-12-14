@@ -384,6 +384,11 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 			SetProjectTier();
 		}
 
+		public void SetSubtype(SignificantChangeSubtype subtype)
+		{
+			Details.Subtype = subtype;
+		}
+
 		public void SetProjectTier()
 		{
 			if (Tier == 3) return;

@@ -17,6 +17,7 @@ namespace Dfe.Academies.Academisation.IService.ServiceModels.SignificantChange
 		public string? LocalAuthorityName { get; set; }
 		public string? RegionName { get; set; }
 		public string? CompaniesHouseNumber { get; set; }
+		public string? SignificantChangeSubtype { get; set; }
 		public SignificantChangeApplicationImportStatus ApplicationImportStatus { get; set; }
 		public int? SignificantChangeApplicationImportLogId { get; set; }
 		public int? ValidationErrorCount { get; set; }
