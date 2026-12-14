@@ -373,6 +373,12 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				ApplicationId = project.TrustApplication.ApplicationId,
 				ApplicationReference = project.TrustApplication.ApplicationReference,
 				ApplicationImportStatus = project.ApplicationImportStatus,
+				ApplicationInformation = new SignificantChangeApplicationInformationResponse
+				{
+					ApplicationImportStatus = project.ApplicationImportStatus,
+					ApplicationId = project.TrustApplication.ApplicationId,
+					ApplicationReference = project.TrustApplication.ApplicationReference
+				},
 				SignificantChangeApplicationImportLogId = importLogId,
 				ValidationErrorCount = validationErrorCount,
 				IsIdempotentRequest = isIdempotentRequest

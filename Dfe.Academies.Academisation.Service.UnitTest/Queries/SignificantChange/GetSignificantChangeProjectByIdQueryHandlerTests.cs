@@ -90,6 +90,14 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			project.SetFhaRisksOrIssuesRaised(true, "Risks need consideration", "FHA evidence");
 			project.SetLocalAuthorityObjections(true, "bad things n stuff", "i-did-do-it.com");
 			project.SetSpecialSchoolSatelliteConsiderations(YesNoNotApplicableAnswer.No, "Additional info", "Evidence");
+			project.SetTrustApplication(new SignificantChangeTrustApplication
+			{
+				ApplicationId = "APP-123",
+				ApplicationReference = "APP-REF-123",
+				FundingDetails = "Funding details",
+				ConsultationEvidenceFileIds = ["FILE-1", "FILE-2"]
+			});
+			project.MarkApplicationImportSucceeded();
 
 			_repositoryMock
 				.Setup(x => x.GetSignificantChangeProjectById(query.Id, cancellationToken))
@@ -117,6 +125,12 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			result.Status.Should().Be(nameof(SignificantChangeStatus.PreDecision));
 			result.Decision.Should().Be(Decision.Approved);
 			result.DecisionDate.Should().Be(expectedDecisionDate);
+			result.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.Succeeded);
+			result.ApplicationInformation.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.Succeeded);
+			result.ApplicationInformation.ApplicationId.Should().Be("APP-123");
+			result.ApplicationInformation.ApplicationReference.Should().Be("APP-REF-123");
+			result.ApplicationInformation.FundingDetails.Should().Be("Funding details");
+			result.ApplicationInformation.ConsultationEvidenceFileIds.Should().Equal("FILE-1", "FILE-2");
 
 			result.ConsultationDuration.ConsultationLastedMinimumThreeWeeks.Should().Be((int)ConsultationDurationAnswer.No);
 			result.ConsultationDuration.ConsultationDurationNotMetReason.Should().Be("Consultation was too short");

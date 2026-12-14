@@ -10,11 +10,19 @@ public class SignificantChangeProjectMappingProfile : Profile
 {
 	public SignificantChangeProjectMappingProfile()
 	{
+		CreateMap<SignificantChangeTrustApplication, SignificantChangeApplicationInformationResponse>()
+			.ForMember(destination => destination.ApplicationImportStatus,
+				options => options.Ignore());
+
 		CreateMap<SignificantChangeProject, SignificantChangeProjectDto>()
 			.ForMember(destination => destination.ApplicationId,
 				options => options.MapFrom(source => source.TrustApplication.ApplicationId))
 			.ForMember(destination => destination.ApplicationReference,
 				options => options.MapFrom(source => source.TrustApplication.ApplicationReference))
+			.ForMember(destination => destination.ApplicationInformation,
+				options => options.MapFrom(source => source.TrustApplication))
+			.ForPath(destination => destination.ApplicationInformation.ApplicationImportStatus,
+				options => options.MapFrom(source => source.ApplicationImportStatus))
 			.ForMember(destination => destination.SignificantChangeApplicationImportLogId,
 				options => options.Ignore())
 			.ForMember(destination => destination.ValidationErrorCount,
