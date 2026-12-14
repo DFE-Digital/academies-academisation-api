@@ -12,6 +12,7 @@ using GovUK.Dfe.CoreLibs.Contracts.Academies.V4.Trusts;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
+using System.Collections.Generic;
 using Xunit;
 
 namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChange
@@ -333,6 +334,32 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			result.Should().BeOfType<CreateSuccessResult<SignificantChangeProjectResponse>>();
 			CreateSuccessResult<SignificantChangeProjectResponse> successResult = (CreateSuccessResult<SignificantChangeProjectResponse>)result;
 			successResult.Payload.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.Failed);
+			successResult.Payload.ValidationErrorCount.Should().Be(1);
+		}
+
+		[Fact]
+		public async Task Handle_OnlySupplementaryWarnings_KeepsApplicationImportSucceeded()
+		{
+			_mockSignificantChangeProjectRepository
+				.Setup(x => x.Insert(It.IsAny<SignificantChangeProject>()));
+
+			var handler = CreateHandler();
+			var request = CreateValidCommand() with
+			{
+				SupplementaryImportWarnings = new List<SignificantChangeSupplementaryImportIssue>
+				{
+					new SignificantChangeSupplementaryImportIssue(
+						"consultationEvidenceFiles[1]",
+						"INVALID_FILE_ID",
+						"File id 'not-a-guid' is not a valid GUID.")
+				}
+			};
+
+			var result = await handler.Handle(request, default);
+
+			result.Should().BeOfType<CreateSuccessResult<SignificantChangeProjectResponse>>();
+			CreateSuccessResult<SignificantChangeProjectResponse> successResult = (CreateSuccessResult<SignificantChangeProjectResponse>)result;
+			successResult.Payload.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.Succeeded);
 			successResult.Payload.ValidationErrorCount.Should().Be(1);
 		}
 

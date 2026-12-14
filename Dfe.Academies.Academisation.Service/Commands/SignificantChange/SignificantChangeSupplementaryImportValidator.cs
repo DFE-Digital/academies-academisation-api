@@ -1,4 +1,5 @@
 using Dfe.Academies.Academisation.Domain.SignificantChange;
+using System.Linq;
 
 namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange;
 
@@ -12,9 +13,10 @@ internal static class SignificantChangeSupplementaryImportValidator
 		"likelyDisproportionateImpact"
 	};
 
-	public static List<SignificantChangeApplicationImportError> Validate(CreateSignificantProjectCommand command)
+	public static SupplementaryImportValidationResult Validate(CreateSignificantProjectCommand command)
 	{
 		var errors = new List<SignificantChangeApplicationImportError>();
+		var warnings = new List<SignificantChangeApplicationImportError>();
 
 		void ValidateNarrative(string propertyName, string? value)
 		{
@@ -121,6 +123,20 @@ internal static class SignificantChangeSupplementaryImportValidator
 			command.PublicSectorEqualityDutyStatement,
 			ValidPublicSectorEqualityDutyStatements);
 
-		return errors;
+		List<SignificantChangeSupplementaryImportIssue> supplementaryImportWarnings = command.SupplementaryImportWarnings ?? new List<SignificantChangeSupplementaryImportIssue>();
+		if (supplementaryImportWarnings.Count > 0)
+		{
+			warnings.AddRange(supplementaryImportWarnings.Select(warning =>
+				new SignificantChangeApplicationImportError(
+					warning.PropertyName,
+					warning.ErrorCode,
+					warning.ErrorMessage)));
+		}
+
+		return new SupplementaryImportValidationResult(errors, warnings);
 	}
 }
+
+internal sealed record SupplementaryImportValidationResult(
+	IReadOnlyList<SignificantChangeApplicationImportError> Errors,
+	IReadOnlyList<SignificantChangeApplicationImportError> Warnings);

@@ -44,7 +44,9 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				return BuildSuccessResult(project, importLog.Id, null, isIdempotentRequest);
 			}
 
-			List<SignificantChangeApplicationImportError> supplementaryErrors = SignificantChangeSupplementaryImportValidator.Validate(command);
+			SupplementaryImportValidationResult validationResult = SignificantChangeSupplementaryImportValidator.Validate(command);
+			List<SignificantChangeApplicationImportError> supplementaryErrors = new(validationResult.Errors);
+			List<SignificantChangeApplicationImportError> supplementaryWarnings = new(validationResult.Warnings);
 			AddSimulatedSupplementaryFailureIfConfigured(command, supplementaryErrors);
 			if (supplementaryErrors.Count > 0)
 			{
@@ -59,12 +61,20 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 
 			project.SetTrustApplication(command.MapSignificantChangeTrustApplication());
 			project.MarkApplicationImportSucceeded();
-			importLog.MarkSucceeded(project.Id, now);
+
+			if (supplementaryWarnings.Count > 0)
+			{
+				importLog.MarkSucceededWithWarnings(project.Id, supplementaryWarnings, BuildRecoveryPayload(command), now);
+			}
+			else
+			{
+				importLog.MarkSucceeded(project.Id, now);
+			}
 
 			await significantChangeProjectRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 			await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
-			return BuildSuccessResult(project, importLog.Id, null, isIdempotentRequest);
+			return BuildSuccessResult(project, importLog.Id, supplementaryWarnings.Count > 0 ? supplementaryWarnings.Count : null, isIdempotentRequest);
 		}
 
 		private async Task<SignificantChangeApplicationImportLog> CreateAndPersistImportLog(
@@ -364,7 +374,8 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				command.PlanningPermissionNotObtainedReason,
 				command.FundingRequired,
 				command.FundingSecured,
-				command.FundingDetails
+				command.FundingDetails,
+				command.SupplementaryImportWarnings
 			});
 		}
 	}
