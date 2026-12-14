@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 using Dfe.Academies.Academisation.IService.ServiceModels.Legacy.ProjectAggregate;
 using Dfe.Academies.Academisation.Service.Mappers.SignificantChange;
@@ -44,6 +45,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			};
 
 			projects[0].AssignUser(assignedUserId, "assigned.user@test.local", "Assigned User");
+			projects[0].SetSubtype(SignificantChangeSubtype.AddSatelliteSite);
 
 			_repositoryMock
 				.Setup(x => x.SearchSignificantChangeProjects(
@@ -79,8 +81,9 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			data[0].AssignedUser.Should().BeEquivalentTo(new User(assignedUserId, "Assigned User", "assigned.user@test.local"));
 			data[0].TypeOfSignificantChange.Should().Be("Change of age range");
 			data[0].Status.Should().Be(nameof(SignificantChangeStatus.PreDecision));
+			data[0].SignificantChangeSubtype.Should().Be(nameof(SignificantChangeSubtype.AddSatelliteSite));
 
-			data[1].Id.Should().Be(11);
+						data[1].Id.Should().Be(11);
 			data[1].Urn.Should().Be(654321);
 			data[1].SchoolName.Should().Be("School B");
 			data[1].Tier.Should().Be(3);

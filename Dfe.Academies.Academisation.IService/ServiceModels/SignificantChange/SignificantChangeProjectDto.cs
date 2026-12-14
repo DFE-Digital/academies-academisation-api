@@ -133,5 +133,6 @@ public class SignificantChangeProjectDto
 	public string? AcademyPerformanceConcernsAdditionalInformation { get; set; }
 	public string? AcademyPerformanceConcernsSupportingEvidence { get; set; }
 	public string AcademyPerformanceConcernsTaskStatus { get; set; } = string.Empty;
+	public SignificantChangeSubtype? Subtype { get; set; }
 
 }

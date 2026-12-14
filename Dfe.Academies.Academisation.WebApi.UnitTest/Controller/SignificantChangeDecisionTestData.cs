@@ -1,4 +1,5 @@
 ﻿using System;
+using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 using Dfe.Academies.Academisation.IService.ServiceModels.SignificantChange;
 using Xunit;
@@ -43,7 +44,8 @@ public static class SignificantChangeDecisionTestData
 			TrustExperienceAndGovernance = new() { Status = completed },
 			LocalSenPlans = new() { Status = completed },
 			ImpactOnSenProvision = new() { Status = completed },
-			AcademyPerformanceConcerns = new() { Status = completed }
+			AcademyPerformanceConcerns = new() { Status = completed },
+			SignificantChangeSubtype = nameof(SignificantChangeSubtype.AddSatelliteSite)
 		};
 	}
 

@@ -248,7 +248,9 @@ public class SignificantChangeProjectMappingProfile : Profile
 			.ForMember(destination => destination.AcademyPerformanceConcernsSupportingEvidence,
 				options => options.MapFrom(source => source.Details.AcademyPerformanceConcernsSupportingEvidence))
 			.ForMember(destination => destination.AcademyPerformanceConcernsTaskStatus,
-				options => options.MapFrom(source => source.Details.GetAcademyPerformanceConcernsTaskStatus().ToString()));
+				options => options.MapFrom(source => source.Details.GetAcademyPerformanceConcernsTaskStatus().ToString()))
+			.ForMember(destination => destination.Subtype,
+				options => options.MapFrom(source => source.Details.Subtype));
 
 
 		CreateMap<SignificantChangeProjectDto, SignificantChangeConsultationDurationResponse>()
@@ -457,6 +459,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.AdmissionsVariationTaskStatus));
 
 		CreateMap<SignificantChangeProjectDto, SignificantChangeProjectSearchResponse>()
+			.ForMember(destination => destination.SignificantChangeSubtype,
+				options => options.MapFrom(source => source.Subtype.HasValue ? source.Subtype.Value.ToString() : string.Empty))
 			.ForMember(destination => destination.ApplicationId,
 				options => options.MapFrom(source => source.ApplicationId ?? string.Empty))
 			.ForMember(destination => destination.ApplicationReference,
