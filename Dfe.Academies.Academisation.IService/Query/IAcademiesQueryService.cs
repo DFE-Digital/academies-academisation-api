@@ -7,7 +7,9 @@ namespace Dfe.Academies.Academisation.IService.Query
 	{
         Task<EstablishmentDto?> GetEstablishmentByUkprn(string ukprn);
         Task<EstablishmentDto?> GetEstablishment(int urn);
+        Task<AcademiesApiLookupResult<EstablishmentDto>> GetEstablishmentWithStatus(int urn);
 		Task<TrustDto?> GetTrust(string ukprn);
+        Task<AcademiesApiLookupResult<TrustDto>> GetTrustWithStatus(string ukprn);
 		Task<TrustDto?> GetTrustByReferenceNumber(string trustReferenceNumber);
 		Task<IEnumerable<EstablishmentDto>> GetBulkEstablishmentsByUkprn(IEnumerable<string> ukprns);
 		Task<IEnumerable<EstablishmentDto>> PostBulkEstablishmentsByUkprns(IEnumerable<string> ukprns);

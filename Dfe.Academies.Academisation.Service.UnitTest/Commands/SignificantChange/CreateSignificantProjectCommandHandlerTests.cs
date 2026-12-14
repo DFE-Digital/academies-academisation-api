@@ -47,11 +47,21 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockLogger = _mockRepository.Create<ILogger<CreateSignificantProjectCommandHandler>>();
 			_simulationOptions = Options.Create(new SignificantChangeImportSimulationOptions());
 
-			_mockAcademiesQueryService.Setup(x => x.GetTrust(trustUkprn))
-				.ReturnsAsync(new TrustDto() { Name = trustName, CompaniesHouseNumber = companiesHouseNumber });
+			_mockAcademiesQueryService.Setup(x => x.GetTrustWithStatus(trustUkprn))
+				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
+					AcademiesApiLookupStatus.Success,
+					new TrustDto { Name = trustName, CompaniesHouseNumber = companiesHouseNumber }));
 
-			_mockAcademiesQueryService.Setup(x => x.GetEstablishment(urn))
-				.ReturnsAsync(new EstablishmentDto() { Name = schoolName, LocalAuthorityName = localAuthorityName, Gor = new NameAndCodeDto { Name = regionName } });
+			_mockAcademiesQueryService.Setup(x => x.GetEstablishmentWithStatus(urn))
+				.ReturnsAsync(new AcademiesApiLookupResult<EstablishmentDto>(
+					AcademiesApiLookupStatus.Success,
+					new EstablishmentDto
+					{
+						Name = schoolName,
+						LocalAuthorityName = localAuthorityName,
+						Gor = new NameAndCodeDto { Name = regionName },
+						EstablishmentGroupType = new NameAndCodeDto { Code = trustUkprn }
+					}));
 
 			_mockTransmissionLogRepository
 				.Setup(x => x.CountForApplicationId(It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -100,7 +110,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 				p.Urn == request.Urn &&
 				p.Tier == request.Tier &&
 				p.TrustName == trustName &&
-				p.TrustUkprn == request.TrustUkprn &&
+				p.TrustUkprn == trustUkprn &&
 				p.SchoolName == schoolName &&
 				p.TypeOfSignificantChange == request.Route &&
 				p.Status == SignificantChangeStatus.PreDecision &&
@@ -112,8 +122,8 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 				p.TrustApplication.FundingDetails == request.FundingDetails
 			)), Times.Once);
 
-			_mockAcademiesQueryService.Verify(x => x.GetTrust(request.TrustUkprn), Times.Once);
-			_mockAcademiesQueryService.Verify(x => x.GetEstablishment(request.Urn), Times.Once);
+			_mockAcademiesQueryService.Verify(x => x.GetEstablishmentWithStatus(request.Urn), Times.Once);
+			_mockAcademiesQueryService.Verify(x => x.GetTrustWithStatus(trustUkprn), Times.Once);
 
 			_mockSignificantChangeProjectRepository.Verify(x =>
 				x.UnitOfWork.SaveChangesAsync(It.Is<CancellationToken>(c => c == cancellationToken)), Times.AtLeastOnce);
@@ -137,7 +147,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			payload.Urn.Should().Be(request.Urn);
 			payload.Tier.Should().Be(request.Tier);
 			payload.TrustName.Should().Be(trustName);
-			payload.TrustUkprn.Should().Be(request.TrustUkprn);
+			payload.TrustUkprn.Should().Be(trustUkprn);
 			payload.CompaniesHouseNumber.Should().Be(companiesHouseNumber);
 			payload.SchoolName.Should().Be(schoolName);
 			payload.LocalAuthorityName.Should().Be(localAuthorityName);
@@ -223,7 +233,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			((CreateValidationErrorResult)result).ValidationErrors
 				.Should().ContainSingle(e => e.PropertyName == "Route");
 
-			_mockAcademiesQueryService.Verify(x => x.GetTrust(It.IsAny<string>()), Times.Never);
+			_mockAcademiesQueryService.Verify(x => x.GetTrustWithStatus(It.IsAny<string>()), Times.Never);
 			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
 			_mockTransmissionLogRepository.Verify(x =>
 				x.UnitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
@@ -232,8 +242,10 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 		[Fact]
 		public async Task Handle_TrustNotFound_ReturnsValidationErrorAndDoesNotPersist()
 		{
-			_mockAcademiesQueryService.Setup(x => x.GetTrust(trustUkprn))
-				.ReturnsAsync((TrustDto?)null);
+			_mockAcademiesQueryService.Setup(x => x.GetTrustWithStatus(trustUkprn))
+				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
+					AcademiesApiLookupStatus.NotFound,
+					StatusCode: System.Net.HttpStatusCode.NotFound));
 
 			var handler = CreateHandler();
 			var request = CreateValidCommand();
@@ -257,8 +269,10 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 		[Fact]
 		public async Task Handle_SchoolNotFound_ReturnsValidationErrorAndDoesNotPersist()
 		{
-			_mockAcademiesQueryService.Setup(x => x.GetEstablishment(urn))
-				.ReturnsAsync((EstablishmentDto?)null);
+			_mockAcademiesQueryService.Setup(x => x.GetEstablishmentWithStatus(urn))
+				.ReturnsAsync(new AcademiesApiLookupResult<EstablishmentDto>(
+					AcademiesApiLookupStatus.NotFound,
+					StatusCode: System.Net.HttpStatusCode.NotFound));
 
 			var handler = CreateHandler();
 			var request = CreateValidCommand();
@@ -281,6 +295,71 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
 			_mockTransmissionLogRepository.Verify(x =>
 				x.UnitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
+		}
+
+		[Fact]
+		public async Task Handle_SchoolWithoutTrustAssociation_ReturnsValidationErrorAndDoesNotPersist()
+		{
+			_mockAcademiesQueryService.Setup(x => x.GetEstablishmentWithStatus(urn))
+				.ReturnsAsync(new AcademiesApiLookupResult<EstablishmentDto>(
+					AcademiesApiLookupStatus.Success,
+					new EstablishmentDto
+					{
+						Name = schoolName,
+						LocalAuthorityName = localAuthorityName,
+						Gor = new NameAndCodeDto { Name = regionName },
+						EstablishmentGroupType = new NameAndCodeDto { Code = null! }
+					}));
+
+			var handler = CreateHandler();
+			var request = CreateValidCommand();
+			var result = await handler.Handle(request, default);
+
+			result.Should().BeOfType<CreateValidationErrorResult>();
+			((CreateValidationErrorResult)result).ValidationErrors
+				.Should().ContainSingle(e => e.PropertyName == "TrustUkprn");
+
+			_mockAcademiesQueryService.Verify(x => x.GetTrustWithStatus(It.IsAny<string>()), Times.Never);
+			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
+		}
+
+		[Fact]
+		public async Task Handle_EstablishmentLookupFailure_ReturnsValidationErrorAndDoesNotPersist()
+		{
+			_mockAcademiesQueryService.Setup(x => x.GetEstablishmentWithStatus(urn))
+				.ReturnsAsync(new AcademiesApiLookupResult<EstablishmentDto>(
+					AcademiesApiLookupStatus.Failed,
+					StatusCode: System.Net.HttpStatusCode.ServiceUnavailable));
+
+			var handler = CreateHandler();
+			var request = CreateValidCommand();
+			var result = await handler.Handle(request, default);
+
+			result.Should().BeOfType<CreateValidationErrorResult>();
+			((CreateValidationErrorResult)result).ValidationErrors
+				.Should().ContainSingle(e => e.PropertyName == "UrnLookup");
+
+			_mockAcademiesQueryService.Verify(x => x.GetTrustWithStatus(It.IsAny<string>()), Times.Never);
+			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
+		}
+
+		[Fact]
+		public async Task Handle_TrustLookupFailure_ReturnsValidationErrorAndDoesNotPersist()
+		{
+			_mockAcademiesQueryService.Setup(x => x.GetTrustWithStatus(trustUkprn))
+				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
+					AcademiesApiLookupStatus.Failed,
+					StatusCode: System.Net.HttpStatusCode.ServiceUnavailable));
+
+			var handler = CreateHandler();
+			var request = CreateValidCommand();
+			var result = await handler.Handle(request, default);
+
+			result.Should().BeOfType<CreateValidationErrorResult>();
+			((CreateValidationErrorResult)result).ValidationErrors
+				.Should().ContainSingle(e => e.PropertyName == "TrustLookup");
+
+			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
 		}
 
 		[Fact]
@@ -369,7 +448,6 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 				Urn: urn,
 				Tier: 2,
 				Route: "Change of age range",
-				TrustUkprn: trustUkprn,
 				ApplicationId: "SC-2026-0001",
 				ApplicationReference: "SC_12345")
 			{

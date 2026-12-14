@@ -44,7 +44,7 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
                 SchoolName = "Test School",
                 Tier = command.Tier,
                 TrustName = "Test Trust",
-                TrustUkprn = command.TrustUkprn,
+                TrustUkprn = "12345678",
                 TypeOfSignificantChange = command.Route,
                 ApplicationId = command.ApplicationId ?? string.Empty,
                 ApplicationReference = command.ApplicationReference ?? string.Empty,
@@ -83,7 +83,7 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
             _mockMediator
                 .Setup(m => m.Send(It.IsAny<CreateSignificantProjectCommand>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new CreateValidationErrorResult(
-                    [new ValidationError("TrustUkprn", $"Trust with UKPRN {command.TrustUkprn} not found")]));
+                    [new ValidationError("TrustUkprn", "Trust with UKPRN 12345678 not found")]));
 
             var result = await _controller.CreateSignificantProject(command, CancellationToken.None);
 
@@ -1202,7 +1202,6 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
                 Urn: 123456,
                 Tier: 2,
                 Route: "Change of age range",
-                TrustUkprn: "12345678",
                 ApplicationId: "SC-2026-0001",
                 ApplicationReference: "SC_12345")
             {

@@ -123,21 +123,35 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				return new ProjectResolution(null, false, routeFailure);
 			}
 
-			var trust = await academiesQueryService.GetTrust(command.TrustUkprn);
-			if (trust is null)
+			AcademiesApiLookupResult<EstablishmentDto> establishmentLookupResult;
+			try
 			{
-				logger.LogWarning("Trust with UKPRN {Ukprn} not found", command.TrustUkprn);
-				CreateResult trustFailure = await RecordEssentialFailureAndReturn(
+				establishmentLookupResult = await academiesQueryService.GetEstablishmentWithStatus(command.Urn);
+			}
+			catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+			{
+				logger.LogWarning(ex, "Establishment lookup failed for URN {Urn}", command.Urn);
+				CreateResult establishmentLookupFailure = await RecordEssentialFailureAndReturn(
 					importLog,
-					new ValidationError("TrustUkprn", $"Trust with UKPRN {command.TrustUkprn} not found"),
+					new ValidationError("UrnLookup", $"Failed to resolve school with URN {command.Urn} due to lookup service failure"),
 					command,
 					cancellationToken);
 
-				return new ProjectResolution(null, false, trustFailure);
+				return new ProjectResolution(null, false, establishmentLookupFailure);
+			}
+			if (establishmentLookupResult.Status == AcademiesApiLookupStatus.Failed)
+			{
+				logger.LogWarning("Establishment lookup failed for URN {Urn}", command.Urn);
+				CreateResult establishmentLookupFailure = await RecordEssentialFailureAndReturn(
+					importLog,
+					new ValidationError("UrnLookup", $"Failed to resolve school with URN {command.Urn} due to lookup service failure"),
+					command,
+					cancellationToken);
+
+				return new ProjectResolution(null, false, establishmentLookupFailure);
 			}
 
-			var establishment = await academiesQueryService.GetEstablishment(command.Urn);
-			if (establishment is null)
+			if (establishmentLookupResult.Status == AcademiesApiLookupStatus.NotFound || establishmentLookupResult.Value is null)
 			{
 				logger.LogWarning("School with URN {Urn} not found", command.Urn);
 				CreateResult establishmentFailure = await RecordEssentialFailureAndReturn(
@@ -149,7 +163,62 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				return new ProjectResolution(null, false, establishmentFailure);
 			}
 
-			ProjectCreationResult creationResult = await CreateProject(command, trust, establishment, now, cancellationToken);
+			EstablishmentDto establishment = establishmentLookupResult.Value!;
+			string? associatedTrustUkprn = NullIfWhiteSpace(establishment.EstablishmentGroupType?.Code);
+			if (string.IsNullOrWhiteSpace(associatedTrustUkprn) || !IsLikelyUkprn(associatedTrustUkprn))
+			{
+				logger.LogWarning("No associated trust UKPRN found for school with URN {Urn}", command.Urn);
+				CreateResult missingTrustAssociationFailure = await RecordEssentialFailureAndReturn(
+					importLog,
+					new ValidationError("TrustUkprn", $"School with URN {command.Urn} has no associated trust UKPRN"),
+					command,
+					cancellationToken);
+
+				return new ProjectResolution(null, false, missingTrustAssociationFailure);
+			}
+
+			AcademiesApiLookupResult<TrustDto> trustLookupResult;
+			try
+			{
+				trustLookupResult = await academiesQueryService.GetTrustWithStatus(associatedTrustUkprn);
+			}
+			catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+			{
+				logger.LogWarning(ex, "Trust lookup failed for UKPRN {Ukprn}", associatedTrustUkprn);
+				CreateResult trustLookupFailure = await RecordEssentialFailureAndReturn(
+					importLog,
+					new ValidationError("TrustLookup", $"Failed to resolve trust with UKPRN {associatedTrustUkprn} due to lookup service failure"),
+					command,
+					cancellationToken);
+
+				return new ProjectResolution(null, false, trustLookupFailure);
+			}
+			if (trustLookupResult.Status == AcademiesApiLookupStatus.Failed)
+			{
+				logger.LogWarning("Trust lookup failed for UKPRN {Ukprn}", associatedTrustUkprn);
+				CreateResult trustLookupFailure = await RecordEssentialFailureAndReturn(
+					importLog,
+					new ValidationError("TrustLookup", $"Failed to resolve trust with UKPRN {associatedTrustUkprn} due to lookup service failure"),
+					command,
+					cancellationToken);
+
+				return new ProjectResolution(null, false, trustLookupFailure);
+			}
+
+			if (trustLookupResult.Status == AcademiesApiLookupStatus.NotFound || trustLookupResult.Value is null)
+			{
+				logger.LogWarning("Trust with UKPRN {Ukprn} not found", associatedTrustUkprn);
+				CreateResult trustFailure = await RecordEssentialFailureAndReturn(
+					importLog,
+					new ValidationError("TrustUkprn", $"Trust with UKPRN {associatedTrustUkprn} not found"),
+					command,
+					cancellationToken);
+
+				return new ProjectResolution(null, false, trustFailure);
+			}
+
+			TrustDto trust = trustLookupResult.Value!;
+			ProjectCreationResult creationResult = await CreateProject(command, trust, associatedTrustUkprn, establishment, now, cancellationToken);
 			return new ProjectResolution(creationResult.Project, creationResult.IsIdempotentRequest, null);
 		}
 
@@ -192,6 +261,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 		private async Task<ProjectCreationResult> CreateProject(
 			CreateSignificantProjectCommand command,
 			TrustDto trust,
+			string trustUkprn,
 			EstablishmentDto establishment,
 			DateTime now,
 			CancellationToken cancellationToken)
@@ -201,7 +271,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 					command.Urn,
 					command.Tier,
 					trust.Name,
-					command.TrustUkprn,
+					trustUkprn,
 					command.Route,
 					establishment.Name,
 					establishment.LocalAuthorityName,
@@ -269,6 +339,18 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 		private sealed record ProjectCreationResult(
 			SignificantChangeProject Project,
 			bool IsIdempotentRequest);
+
+		private static string? NullIfWhiteSpace(string? value)
+		{
+			return string.IsNullOrWhiteSpace(value) ? null : value;
+		}
+
+		private static bool IsLikelyUkprn(string value)
+		{
+			return value.Length == 8
+				&& value.StartsWith('1')
+				&& value.All(char.IsDigit);
+		}
 
 		private static CreateSuccessResult<SignificantChangeProjectResponse> BuildSuccessResult(
 			SignificantChangeProject project,

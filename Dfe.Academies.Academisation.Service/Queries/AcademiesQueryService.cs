@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+﻿using System.Net;
+using System.Net.Http.Json;
 using Dfe.Academies.Academisation.IService.Query; 
 using Dfe.Academisation.CorrelationIdMiddleware;
 using Microsoft.Extensions.Logging;
@@ -28,31 +29,54 @@ namespace Dfe.Academies.Academisation.Service.Queries
 
 		public async Task<EstablishmentDto?> GetEstablishment(int urn)
 		{
+			AcademiesApiLookupResult<EstablishmentDto> result = await GetEstablishmentWithStatus(urn);
+			return result.Status == AcademiesApiLookupStatus.Success ? result.Value : null;
+		}
+
+		public async Task<AcademiesApiLookupResult<EstablishmentDto>> GetEstablishmentWithStatus(int urn)
+		{
 			var client = academiesApiClientFactory.Create(correlationContext);
 			var response = await client.GetAsync($"/v4/establishment/urn/{urn}");
+
+			if (response.StatusCode == HttpStatusCode.NotFound)
+			{
+				return new AcademiesApiLookupResult<EstablishmentDto>(AcademiesApiLookupStatus.NotFound, StatusCode: response.StatusCode);
+			}
 
 			if (!response.IsSuccessStatusCode)
 			{
 				logger.LogError("Request for establishment failed for urn - {Urn}, statuscode - {StatusCode}", urn, response!.StatusCode);
-				return null;
+				return new AcademiesApiLookupResult<EstablishmentDto>(AcademiesApiLookupStatus.Failed, StatusCode: response.StatusCode);
 			}
 
-			return await response.Content.ReadFromJsonAsync<EstablishmentDto>();
+			EstablishmentDto? establishment = await response.Content.ReadFromJsonAsync<EstablishmentDto>();
+			return new AcademiesApiLookupResult<EstablishmentDto>(AcademiesApiLookupStatus.Success, establishment, response.StatusCode);
 		}
 
 		public async Task<TrustDto?> GetTrust(string ukprn)
 		{
+			AcademiesApiLookupResult<TrustDto> result = await GetTrustWithStatus(ukprn);
+			return result.Status == AcademiesApiLookupStatus.Success ? result.Value : null;
+		}
+
+		public async Task<AcademiesApiLookupResult<TrustDto>> GetTrustWithStatus(string ukprn)
+		{
 			var client = academiesApiClientFactory.Create(correlationContext);
 			var response = await client.GetAsync($"/v4/trust/{ukprn}");
+
+			if (response.StatusCode == HttpStatusCode.NotFound)
+			{
+				return new AcademiesApiLookupResult<TrustDto>(AcademiesApiLookupStatus.NotFound, StatusCode: response.StatusCode);
+			}
 
 			if (!response.IsSuccessStatusCode)
 			{
 				logger.LogError("Request for trust failed for ukprn - {Ukprn}, statuscode - {StatusCode}", ukprn, response!.StatusCode);
-				return null;
+				return new AcademiesApiLookupResult<TrustDto>(AcademiesApiLookupStatus.Failed, StatusCode: response.StatusCode);
 			}
 			var trust = await response.Content.ReadFromJsonAsync<TrustDto>();
 
-			return trust;
+			return new AcademiesApiLookupResult<TrustDto>(AcademiesApiLookupStatus.Success, trust, response.StatusCode);
 		}
 
 		public async Task<TrustDto?> GetTrustByReferenceNumber(string trustReferenceNumber)
