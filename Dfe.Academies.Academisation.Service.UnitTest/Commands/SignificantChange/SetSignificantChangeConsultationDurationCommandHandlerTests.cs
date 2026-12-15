@@ -1,4 +1,4 @@
-﻿using Dfe.Academies.Academisation.Core;
+using Dfe.Academies.Academisation.Core;
 using Dfe.Academies.Academisation.Domain.SeedWork;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 using Dfe.Academies.Academisation.Service.Commands.SignificantChange;
@@ -26,9 +26,10 @@ public class SetSignificantChangeConsultationDurationCommandHandlerTests
 	public async Task Handle_ProjectNotFound_ReturnsNotFoundCommandResult()
 	{
 		var command = new SetSignificantChangeConsultationDurationCommand(
-			id: 100,
-			consultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.Yes,
-			consultationDurationNotMetReason: null);
+			Id: 100,
+			ConsultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.Yes,
+			ConsultationDurationNotMetReason: null,
+			SupportingEvidenceSharepointLink: null);
 
 		_repositoryMock
 			.Setup(x => x.GetSignificantChangeProjectById(command.Id, It.IsAny<CancellationToken>()))
@@ -45,9 +46,10 @@ public class SetSignificantChangeConsultationDurationCommandHandlerTests
 	public async Task Handle_ProjectFound_UpdatesSectionAndPersistsChanges()
 	{
 		var command = new SetSignificantChangeConsultationDurationCommand(
-			id: 200,
-			consultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.No,
-			consultationDurationNotMetReason: "Consultation ran for two weeks only");
+			Id: 200,
+			ConsultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.No,
+			ConsultationDurationNotMetReason: "Consultation ran for two weeks only",
+			SupportingEvidenceSharepointLink: "https://example.sharepoint.com/evidence");
 
 		var project = BuildProject();
 		var unitOfWorkMock = new Mock<IUnitOfWork>();
@@ -65,6 +67,7 @@ public class SetSignificantChangeConsultationDurationCommandHandlerTests
 		result.Should().BeOfType<CommandSuccessResult>();
 		project.Details.ConsultationLastedMinimumThreeWeeks.Should().Be(ConsultationDurationAnswer.No);
 		project.Details.ConsultationDurationNotMetReason.Should().Be("Consultation ran for two weeks only");
+		project.Details.ConsultationDurationSupportingEvidence.Should().Be("https://example.sharepoint.com/evidence");
 		project.Tier.Should().Be(2);
 		project.Details.GetConsultationDurationTaskStatus().Should().Be(SignificantChangeTaskStatus.Completed);
 
@@ -73,12 +76,13 @@ public class SetSignificantChangeConsultationDurationCommandHandlerTests
 	}
 
 	[Fact]
-	public async Task Handle_WhenSatisfactoryConsultationCarriedOut_DoesNotEscalateTier()
+	public async Task Handle_WhenConsultationDurationMet_DoesNotEscalateTier()
 	{
 		var command = new SetSignificantChangeConsultationDurationCommand(
-			id: 300,
-			consultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.NoSatisfactoryConsultationCarriedOut,
-			consultationDurationNotMetReason: null);
+			Id: 300,
+			ConsultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.Yes,
+			ConsultationDurationNotMetReason: null,
+			SupportingEvidenceSharepointLink: null);
 
 		var project = BuildProject();
 		var unitOfWorkMock = new Mock<IUnitOfWork>();

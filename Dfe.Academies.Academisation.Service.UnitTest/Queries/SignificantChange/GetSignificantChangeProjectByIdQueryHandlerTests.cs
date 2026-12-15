@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 using Dfe.Academies.Academisation.IService.ServiceModels.Legacy.ProjectAggregate;
@@ -71,7 +71,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 				YesNoNotApplicableAnswer.No,
 				"Admissions stakeholders not notified",
 				"https://example.com/stakeholder-evidence");
-			project.SetConsultationDuration(ConsultationDurationAnswer.No, "Consultation was too short");
+			project.SetConsultationDuration(ConsultationDurationAnswer.No, "Consultation was too short", "https://example.sharepoint.com/evidence");
 			project.SetEqualitiesImpactAssessment(true, null, EqualitiesImpact.SomeImpact, null, "Mitigation", "sharepoint.edu.gov.uk/evidence");
 			project.SetReligiousBodyConsultation(
 				YesNoNotApplicableAnswer.No,
@@ -120,6 +120,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 
 			result.ConsultationDuration.ConsultationLastedMinimumThreeWeeks.Should().Be((int)ConsultationDurationAnswer.No);
 			result.ConsultationDuration.ConsultationDurationNotMetReason.Should().Be("Consultation was too short");
+			result.ConsultationDuration.SupportingEvidence.Should().Be("https://example.sharepoint.com/evidence");
 			result.ConsultationDuration.Status.Should().Be(nameof(SignificantChangeTaskStatus.Completed));
 
 			result.EqualitiesImpactAssessment.EqualitiesImpactAssessmentCompleted.Should().BeTrue();

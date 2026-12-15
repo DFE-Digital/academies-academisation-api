@@ -10,25 +10,23 @@ public class SetSignificantChangeConsultationDurationCommandHandler(
 	ILogger<SetSignificantChangeConsultationDurationCommandHandler> logger)
 	: IRequestHandler<SetSignificantChangeConsultationDurationCommand, CommandResult>
 {
-	private readonly ISignificantChangeProjectRepository _repository = repository;
-	private readonly ILogger<SetSignificantChangeConsultationDurationCommandHandler> _logger = logger;
-
 	public async Task<CommandResult> Handle(SetSignificantChangeConsultationDurationCommand request, CancellationToken cancellationToken)
 	{
-		var existingProject = await _repository.GetSignificantChangeProjectById(request.Id, cancellationToken);
+		var existingProject = await repository.GetSignificantChangeProjectById(request.Id, cancellationToken);
 
 		if (existingProject is null)
 		{
-			_logger.LogError("Significant change project not found with id: {ProjectId}", request.Id);
+			logger.LogError("Significant change project not found with id: {ProjectId}", request.Id);
 			return new NotFoundCommandResult();
 		}
 
 		existingProject.SetConsultationDuration(
 			request.ConsultationLastedMinimumThreeWeeks,
-			request.ConsultationDurationNotMetReason);
+			request.ConsultationDurationNotMetReason,
+			request.SupportingEvidenceSharepointLink);
 
-		_repository.Update(existingProject);
-		await _repository.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+		repository.Update(existingProject);
+		await repository.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
 		return new CommandSuccessResult();
 	}

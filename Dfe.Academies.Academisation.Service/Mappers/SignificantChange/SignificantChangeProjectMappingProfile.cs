@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 using Dfe.Academies.Academisation.IService.ServiceModels.Legacy.ProjectAggregate;
@@ -21,6 +21,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.Details.ConsultationLastedMinimumThreeWeeks))
 			.ForMember(destination => destination.ConsultationDurationNotMetReason,
 				options => options.MapFrom(source => source.Details.ConsultationDurationNotMetReason))
+			.ForMember(destination => destination.ConsultationDurationSupportingEvidence,
+				options => options.MapFrom(source => source.Details.ConsultationDurationSupportingEvidence))
 			.ForMember(destination => destination.ConsultationDurationTaskStatus,
 				options => options.MapFrom(source => source.Details.GetConsultationDurationTaskStatus().ToString()))
 			.ForMember(destination => destination.FundingAnswer,
@@ -256,6 +258,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 		CreateMap<SignificantChangeProjectDto, SignificantChangeConsultationDurationResponse>()
 			.ForMember(destination => destination.ConsultationLastedMinimumThreeWeeks,
 				options => options.MapFrom(source => (int?)source.ConsultationLastedMinimumThreeWeeks))
+			.ForMember(destination => destination.SupportingEvidence,
+				options => options.MapFrom(source => source.ConsultationDurationSupportingEvidence))
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.ConsultationDurationTaskStatus));
 

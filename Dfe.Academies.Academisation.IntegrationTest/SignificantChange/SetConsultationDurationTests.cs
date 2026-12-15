@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
@@ -28,8 +28,9 @@ public class SetConsultationDurationTests : IClassFixture<TestWebApplicationFact
 		await _factory.Context.SaveChangesAsync();
 
 		var request = new SetSignificantChangeConsultationDurationPublicCommand(
-			consultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.No,
-			consultationDurationNotMetReason: "Consultation ran for two weeks only");
+			ConsultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.No,
+			ConsultationDurationNotMetReason: "Consultation ran for two weeks only",
+			SupportingEvidenceSharepointLink: "https://example.sharepoint.com/evidence");
 
 		var response = await client.PutAsJsonAsync($"/significant-change/{project.Id}/SetConsultationDuration", request);
 
@@ -43,11 +44,12 @@ public class SetConsultationDurationTests : IClassFixture<TestWebApplicationFact
 			Assert.Equal((byte)2, updated.Tier);
 			Assert.Equal(ConsultationDurationAnswer.No, updated.Details.ConsultationLastedMinimumThreeWeeks);
 			Assert.Equal("Consultation ran for two weeks only", updated.Details.ConsultationDurationNotMetReason);
+			Assert.Equal("https://example.sharepoint.com/evidence", updated.Details.ConsultationDurationSupportingEvidence);
 		});
 	}
 
 	[Fact]
-	public async Task Put_WhenSatisfactoryConsultationCarriedOut_ReturnsOk_AndStaysTierOne()
+	public async Task Put_WhenDurationMet_ReturnsOk_AndStaysTierOne()
 	{
 		var client = _factory.CreateClient();
 		var project = CreateProject();
@@ -56,8 +58,9 @@ public class SetConsultationDurationTests : IClassFixture<TestWebApplicationFact
 		await _factory.Context.SaveChangesAsync();
 
 		var request = new SetSignificantChangeConsultationDurationPublicCommand(
-			consultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.NoSatisfactoryConsultationCarriedOut,
-			consultationDurationNotMetReason: null);
+			ConsultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.Yes,
+			ConsultationDurationNotMetReason: null,
+			SupportingEvidenceSharepointLink: null);
 
 		var response = await client.PutAsJsonAsync($"/significant-change/{project.Id}/SetConsultationDuration", request);
 
@@ -69,7 +72,7 @@ public class SetConsultationDurationTests : IClassFixture<TestWebApplicationFact
 		{
 			Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 			Assert.Equal((byte)1, updated.Tier);
-			Assert.Equal(ConsultationDurationAnswer.NoSatisfactoryConsultationCarriedOut, updated.Details.ConsultationLastedMinimumThreeWeeks);
+			Assert.Equal(ConsultationDurationAnswer.Yes, updated.Details.ConsultationLastedMinimumThreeWeeks);
 			Assert.Null(updated.Details.ConsultationDurationNotMetReason);
 		});
 	}
@@ -79,8 +82,9 @@ public class SetConsultationDurationTests : IClassFixture<TestWebApplicationFact
 	{
 		var client = _factory.CreateClient();
 		var request = new SetSignificantChangeConsultationDurationPublicCommand(
-			consultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.Yes,
-			consultationDurationNotMetReason: null);
+			ConsultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.Yes,
+			ConsultationDurationNotMetReason: null,
+			SupportingEvidenceSharepointLink: null);
 
 		var response = await client.PutAsJsonAsync("/significant-change/99999/SetConsultationDuration", request);
 

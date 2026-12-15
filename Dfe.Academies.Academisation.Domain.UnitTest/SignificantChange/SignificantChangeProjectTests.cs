@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using AutoFixture;
 using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
@@ -972,15 +972,15 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 					_fixture.Create<string>()),
 				DateTime.UtcNow);
 
-			project.SetConsultationDuration(ConsultationDurationAnswer.No, "Consultation ran for two weeks only");
+			project.SetConsultationDuration(ConsultationDurationAnswer.No, "Consultation ran for two weeks only", "https://example.sharepoint.com/evidence");
 
 			project.Details.ConsultationLastedMinimumThreeWeeks.Should().Be(ConsultationDurationAnswer.No);
 			project.Details.ConsultationDurationNotMetReason.Should().Be("Consultation ran for two weeks only");
+			project.Details.ConsultationDurationSupportingEvidence.Should().Be("https://example.sharepoint.com/evidence");
 		}
 
 		[Theory]
 		[InlineData(ConsultationDurationAnswer.Yes)]
-		[InlineData(ConsultationDurationAnswer.NoSatisfactoryConsultationCarriedOut)]
 		public void SetConsultationDuration_WhenAnswerIsNotNo_ClearsReason(ConsultationDurationAnswer answer)
 		{
 			var project = SignificantChangeProject.Create(
@@ -997,10 +997,11 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 			project.Details.ConsultationLastedMinimumThreeWeeks.Should().Be(ConsultationDurationAnswer.No);
 			project.Details.ConsultationDurationNotMetReason.Should().Be("This should be cleared");
 
-			project.SetConsultationDuration(answer, "This should be cleared");
+			project.SetConsultationDuration(answer, "This should be cleared", "https://example.sharepoint.com/evidence");
 
 			project.Details.ConsultationLastedMinimumThreeWeeks.Should().Be(answer);
 			project.Details.ConsultationDurationNotMetReason.Should().BeNull();
+			project.Details.ConsultationDurationSupportingEvidence.Should().Be("https://example.sharepoint.com/evidence");
 		}
 
 		[Fact]
@@ -1061,7 +1062,6 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 
 		[Theory]
 		[InlineData(ConsultationDurationAnswer.Yes, null)]
-		[InlineData(ConsultationDurationAnswer.NoSatisfactoryConsultationCarriedOut, null)]
 		[InlineData(ConsultationDurationAnswer.No, "Consultation ran for two weeks only")]
 		public void GetConsultationDurationTaskStatus_WhenAnswered_ReturnsCompleted(
 			ConsultationDurationAnswer answer,
@@ -1080,6 +1080,16 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 			project.SetConsultationDuration(answer, reason);
 
 			project.Details.GetConsultationDurationTaskStatus().Should().Be(SignificantChangeTaskStatus.Completed);
+		}
+
+		[Fact]
+		public void GetConsultationDurationTaskStatus_WhenOnlySupportingEvidence_ReturnsInProgress()
+		{
+			var project = CreateProject();
+
+			project.SetConsultationDuration(null, null, "https://example.sharepoint.com/evidence");
+
+			project.Details.GetConsultationDurationTaskStatus().Should().Be(SignificantChangeTaskStatus.InProgress);
 		}
 
 		[Fact]
