@@ -8,7 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
  
 ## [Unreleased](https://github.com/DFE-Digital/academies-academisation-api/compare/production-2026-11-25.791...HEAD)
 Note: remember to update unrelease section when creating a new release.
-- [311062](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_boards/board/t/Significant%20changes/Stories?workitem=311062) - Add Trust experience and governance task endpoint and migration
+- [311062](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/311062) - Add Trust experience and governance task for significant change
+- [313719](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/313719) - Post gap analysis - sig project list
+- [311057](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/311057) - Add Task - Impact on SEN Provision for significant change
+- [311063](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/311063) - Add Task - Specialist base considerations for significant change
+- [311064](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/311064) - Add Task - Academy performance concerns for significant change
+- [313779](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/313779) - Change the project Sub-type for significant change
 
 ---
 ## [10.2.0][10.2.0] - 2026-11-25
