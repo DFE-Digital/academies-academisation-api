@@ -85,7 +85,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			project.SetLandTransaction(landTransactionApplication, landTransactionApplicationAdditionalInfo, landTransactionConsent, landtransactionConsentAdditionalInfo, landTransactionSupportingEvidence);
 			project.SetPlanningPermission(PlanningPermissionAnswer.No, "Awaiting final approval", "Planning permission evidence uploaded");
 			project.SetAdmissionsVariationRecommendation(AdmissionsVariationRecommendationAnswer.Approve);
-			project.SetRecommendation(Recommendation.Approve, "Recommendation details");
+			project.SetRecommendation(Recommendation.ApproveWithConditions, "Recommendation details");
 			project.SetOfstedInspection(proposedDecisionDate, false, "Ofsted standards not met", "Ofsted evidence");
 			project.SetFhaRisksOrIssuesRaised(true, "Risks need consideration", "FHA evidence");
 			project.SetLocalAuthorityObjections(true, "bad things n stuff", "i-did-do-it.com");
@@ -171,7 +171,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			result.OfstedInspection.AdditionalInformation.Should().Be("Ofsted standards not met");
 			result.OfstedInspection.SupportingEvidence.Should().Be("Ofsted evidence");
 			result.OfstedInspection.Status.Should().Be(nameof(SignificantChangeTaskStatus.Completed));
-			result.Recommendation.Recommendation.Should().Be(Recommendation.Approve);
+			result.Recommendation.Recommendation.Should().Be(Recommendation.ApproveWithConditions);
 			result.Recommendation.RecommendationMoreInformation.Should().Be("Recommendation details");
 			result.Recommendation.Status.Should().Be(nameof(SignificantChangeTaskStatus.Completed));
 			result.FhaRisksOrIssuesRaised.FhaRisksOrIssuesRaised.Should().BeTrue();

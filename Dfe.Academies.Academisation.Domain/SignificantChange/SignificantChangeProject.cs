@@ -213,7 +213,8 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 		public void SetRecommendation(Recommendation? recommendation, string? recommendationMoreInformation)
 		{
 			Details.Recommendation = recommendation;
-			Details.RecommendationMoreInformation = recommendationMoreInformation;
+			Details.RecommendationMoreInformation =
+				recommendation is Recommendation.Approve ? null : recommendationMoreInformation;
 		}
 
 		public static SignificantChangeProject Create(SignificantChangeProjectOptions options, DateTime createdOn)

@@ -1237,17 +1237,29 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 		{
 			var project = CreateProject();
 
-			project.SetRecommendation(Recommendation.Approve, "This is the recommendation comment");
+			project.SetRecommendation(Recommendation.ApproveWithConditions, "This is the recommendation comment");
+
+			project.Details.Recommendation.Should().Be(Recommendation.ApproveWithConditions);
+			project.Details.RecommendationMoreInformation.Should().Be("This is the recommendation comment");
+		}
+
+		[Fact]
+		public void SetRecommendation_WhenApprove_ClearsMoreInformation()
+		{
+			var project = CreateProject();
+			project.SetRecommendation(Recommendation.Decline, "Some details");
+
+			project.SetRecommendation(Recommendation.Approve, "Should be cleared");
 
 			project.Details.Recommendation.Should().Be(Recommendation.Approve);
-			project.Details.RecommendationMoreInformation.Should().Be("This is the recommendation comment");
+			project.Details.RecommendationMoreInformation.Should().BeNull();
 		}
 
 		[Theory]
 		[InlineData(null, null, SignificantChangeTaskStatus.NotStarted)]
 		[InlineData(Recommendation.Decline, null, SignificantChangeTaskStatus.Completed)]
 		[InlineData(null, "Blah blah 6 7", SignificantChangeTaskStatus.InProgress)]
-		[InlineData(Recommendation.Approve, "Yeah, I highly recommend approving because it's a really good idea", SignificantChangeTaskStatus.Completed)]
+		[InlineData(Recommendation.Withdraw, "Yeah, withdrawn because it's a really good idea", SignificantChangeTaskStatus.Completed)]
 		public void GetRecommendationTaskStatus_ReturnsExpectedStatus(
 			Recommendation? answer,
 			string? moreInformation,
