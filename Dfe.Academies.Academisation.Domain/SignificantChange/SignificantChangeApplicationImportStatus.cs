@@ -4,5 +4,6 @@ public enum SignificantChangeApplicationImportStatus
 {
 	NotAttempted,
 	Succeeded,
+	PartiallySucceeded,
 	Failed
 }

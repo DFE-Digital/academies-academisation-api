@@ -6,11 +6,12 @@ using Dfe.Academies.Academisation.IService.ServiceModels.SignificantChange;
 using GovUK.Dfe.CoreLibs.Contracts.Academies.V4.Establishments;
 using GovUK.Dfe.CoreLibs.Contracts.Academies.V4.Trusts;
 using Dfe.Academies.Academisation.Service.Mappers.SignificantChange;
+using Dfe.Academies.Academisation.Service.SignificantChange;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Text.Json;
+using System.Linq;
 
 namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 {
@@ -34,47 +35,69 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				return projectResolution.FailureResult;
 			}
 
-			SignificantChangeProject project = projectResolution.Project!;
+			if (projectResolution.Project is null)
+			{
+				throw new InvalidOperationException("Project resolution completed without a project result.");
+			}
+
+			SignificantChangeProject project = projectResolution.Project;
 			bool isIdempotentRequest = projectResolution.IsIdempotentRequest;
+			IReadOnlyDictionary<string, SignificantChangeApplicationImportGroupStatus> previousGroupStatuses =
+				await GetPreviousGroupStatuses(command.ApplicationId, cancellationToken);
 
 			if (project.ApplicationImportStatus == SignificantChangeApplicationImportStatus.Succeeded)
 			{
-				importLog.MarkSucceeded(project.Id, now);
+				List<SignificantChangeApplicationImportGroupOutcome> completedOutcomes =
+					BuildGroupOutcomesFromStatuses(
+						previousGroupStatuses,
+						SignificantChangeApplicationImportGroupStatus.Succeeded);
+
+				string recoveryPayload = SignificantChangeApplicationImportDiagnostics.BuildRecoveryPayload(
+					command,
+					project.TrustApplication,
+					completedOutcomes);
+
+				importLog.MarkSucceeded(project.Id, now, recoveryPayload);
 				await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 				return BuildSuccessResult(project, importLog.Id, null, isIdempotentRequest);
 			}
 
-			SupplementaryImportValidationResult validationResult = SignificantChangeSupplementaryImportValidator.Validate(command);
-			List<SignificantChangeApplicationImportError> supplementaryErrors = new(validationResult.Errors);
-			List<SignificantChangeApplicationImportError> supplementaryWarnings = new(validationResult.Warnings);
-			AddSimulatedSupplementaryFailureIfConfigured(command, supplementaryErrors);
-			if (supplementaryErrors.Count > 0)
+			SignificantChangeTrustApplication mappedApplication = command.MapSignificantChangeTrustApplication();
+			ApplySubmissionMetadata(project.TrustApplication, mappedApplication);
+
+			List<SignificantChangeApplicationImportError> simulatedErrors = [];
+			AddSimulatedSupplementaryFailureIfConfigured(command, simulatedErrors);
+
+			SignificantChangeSupplementaryImportResult importResult = SignificantChangeSupplementaryImportProcessor.Apply(
+				command,
+				project.TrustApplication,
+				previousGroupStatuses,
+				simulatedErrors);
+
+			project.SetApplicationImportStatus(importResult.OverallStatus);
+
+			string supplementaryRecoveryPayload = SignificantChangeApplicationImportDiagnostics.BuildRecoveryPayload(
+				command,
+				mappedApplication,
+				importResult.GroupOutcomes);
+
+			if (importResult.Issues.Count > 0)
 			{
-				project.MarkApplicationImportFailed();
-				importLog.MarkSucceededWithWarnings(project.Id, supplementaryErrors, BuildRecoveryPayload(command), now);
-
-				await significantChangeProjectRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-				await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
-
-				return BuildSuccessResult(project, importLog.Id, supplementaryErrors.Count, isIdempotentRequest);
-			}
-
-			project.SetTrustApplication(command.MapSignificantChangeTrustApplication());
-			project.MarkApplicationImportSucceeded();
-
-			if (supplementaryWarnings.Count > 0)
-			{
-				importLog.MarkSucceededWithWarnings(project.Id, supplementaryWarnings, BuildRecoveryPayload(command), now);
+				importLog.MarkSucceededWithWarnings(project.Id, importResult.Issues, supplementaryRecoveryPayload, now);
 			}
 			else
 			{
-				importLog.MarkSucceeded(project.Id, now);
+				importLog.MarkSucceeded(project.Id, now, supplementaryRecoveryPayload);
 			}
 
 			await significantChangeProjectRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 			await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
-			return BuildSuccessResult(project, importLog.Id, supplementaryWarnings.Count > 0 ? supplementaryWarnings.Count : null, isIdempotentRequest);
+			return BuildSuccessResult(
+				project,
+				importLog.Id,
+				importResult.Issues.Count > 0 ? importResult.Issues.Count : null,
+				isIdempotentRequest);
 		}
 
 		private async Task<SignificantChangeApplicationImportLog> CreateAndPersistImportLog(
@@ -163,7 +186,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				return new ProjectResolution(null, false, establishmentFailure);
 			}
 
-			EstablishmentDto establishment = establishmentLookupResult.Value!;
+			EstablishmentDto establishment = establishmentLookupResult.Value;
 			string? associatedTrustUkprn = NullIfWhiteSpace(establishment.EstablishmentGroupType?.Code);
 			if (string.IsNullOrWhiteSpace(associatedTrustUkprn) || !IsLikelyUkprn(associatedTrustUkprn))
 			{
@@ -217,7 +240,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				return new ProjectResolution(null, false, trustFailure);
 			}
 
-			TrustDto trust = trustLookupResult.Value!;
+			TrustDto trust = trustLookupResult.Value;
 			ProjectCreationResult creationResult = await CreateProject(command, trust, associatedTrustUkprn, establishment, now, cancellationToken);
 			return new ProjectResolution(creationResult.Project, creationResult.IsIdempotentRequest, null);
 		}
@@ -253,7 +276,7 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 
 			supplementaryErrors.Add(
 				new SignificantChangeApplicationImportError(
-					"Simulation",
+					nameof(CreateSignificantProjectCommand.FundingDetails),
 					"SIMULATED_SUPPLEMENTARY_FAILURE",
 					$"Simulated supplementary import failure for route '{command.Route}'."));
 		}
@@ -320,10 +343,59 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 				"ESSENTIAL_VALIDATION",
 				validationError.ErrorMessage);
 
-			importLog.MarkFailed([importError], BuildRecoveryPayload(command), dateTimeProvider.Now);
+			SignificantChangeTrustApplication mappedApplication = command.MapSignificantChangeTrustApplication();
+			List<SignificantChangeApplicationImportGroupOutcome> notAttemptedOutcomes =
+				BuildGroupOutcomesFromStatuses(
+					new Dictionary<string, SignificantChangeApplicationImportGroupStatus>(StringComparer.Ordinal),
+					SignificantChangeApplicationImportGroupStatus.NotAttempted);
+
+			string recoveryPayload = SignificantChangeApplicationImportDiagnostics.BuildRecoveryPayload(
+				command,
+				mappedApplication,
+				notAttemptedOutcomes);
+
+			importLog.MarkFailed([importError], recoveryPayload, dateTimeProvider.Now);
 			await importLogRepository.UnitOfWork.SaveChangesAsync(cancellationToken);
 
 			return new CreateValidationErrorResult([validationError]);
+		}
+
+		private async Task<IReadOnlyDictionary<string, SignificantChangeApplicationImportGroupStatus>> GetPreviousGroupStatuses(
+			string applicationId,
+			CancellationToken cancellationToken)
+		{
+			SignificantChangeApplicationImportLog? latestCompletedLog =
+				await importLogRepository.GetLatestCompletedForApplicationId(applicationId, cancellationToken);
+
+			return SignificantChangeApplicationImportDiagnostics.ReadGroupStatuses(latestCompletedLog?.RecoveryPayloadJson);
+		}
+
+		private static List<SignificantChangeApplicationImportGroupOutcome> BuildGroupOutcomesFromStatuses(
+			IReadOnlyDictionary<string, SignificantChangeApplicationImportGroupStatus> statuses,
+			SignificantChangeApplicationImportGroupStatus defaultStatus)
+		{
+			return SignificantChangeApplicationImportGroups.GetAllGroupIds()
+				.Select(groupId =>
+					new SignificantChangeApplicationImportGroupOutcome(
+						groupId,
+						statuses.TryGetValue(groupId, out SignificantChangeApplicationImportGroupStatus status)
+							? status
+							: defaultStatus,
+						[],
+						[]))
+				.ToList();
+		}
+
+		private static void ApplySubmissionMetadata(
+			SignificantChangeTrustApplication targetApplication,
+			SignificantChangeTrustApplication sourceApplication)
+		{
+			targetApplication.ApplicationId = sourceApplication.ApplicationId;
+			targetApplication.ApplicationReference = sourceApplication.ApplicationReference;
+			targetApplication.SubmittedByUserId = sourceApplication.SubmittedByUserId;
+			targetApplication.SubmittedByEmail = sourceApplication.SubmittedByEmail;
+			targetApplication.SubmittedByFullName = sourceApplication.SubmittedByFullName;
+			targetApplication.SubmittedOn = sourceApplication.SubmittedOn;
 		}
 
 		private static bool IsApplicationIdUniquenessViolation(DbUpdateException ex)
@@ -385,86 +457,5 @@ namespace Dfe.Academies.Academisation.Service.Commands.SignificantChange
 			});
 		}
 
-		private static string BuildRecoveryPayload(CreateSignificantProjectCommand command)
-		{
-			return JsonSerializer.Serialize(new
-			{
-				command.ApplicationId,
-				command.ApplicationReference,
-				command.SourceMessageId,
-				command.SourceMessageSchemaVersion,
-				command.SubmittedByUserId,
-				command.SubmittedByEmail,
-				command.SubmittedByFullName,
-				command.SubmittedOn,
-				command.SignificantChangeDate,
-				command.SignificantChangeAlreadyMade,
-				command.RequestAdmissionsVariation,
-				command.ProposedAdmissionsChanges,
-				command.DraftAdmissionsArrangementsFileIds,
-				command.NewSixthFormWithoutExternalPan,
-				command.ThreeWeekConsultationCompleted,
-				command.ConsultationStartDate,
-				command.ConsultationEndDate,
-				command.ConsultationOutcomesSummary,
-				command.ConsultationEvidenceFileIds,
-				command.LocalAuthorityRaisedAnyObjections,
-				command.LocalAuthorityObjections,
-				command.NoLocalAuthorityObjectionsEvidenceFileIds,
-				command.ReligiousBodyConsentRequired,
-				command.ReligiousBodyConsentSecured,
-				command.ReligiousBodyConsentSecuredEvidenceFileIds,
-				command.ReligiousBodyConsentNotSecuredReason,
-				command.RemovingSixthForm,
-				command.SpecialistBaseParentalEngagement,
-				command.InspectionInLastTwoMonths,
-				command.OfstedOutcomeIfKnown,
-				command.ChangeImpactSenProvision,
-				command.SenProvision,
-				command.SignificantChangeDescriptionAndRationale,
-				command.SpecialistBaseCurriculumOffer,
-				command.SpecialistBasePupilOutcomesAndProgress,
-				command.LocalAreaSendPlanIntegration,
-				command.SatelliteSiteChangeType,
-				command.SatelliteSiteUse,
-				command.SatelliteSiteAdmissionChangesReason,
-				command.SatelliteSitePupilMovementReason,
-				command.SatelliteSiteFacilitiesUse,
-				command.SatelliteSiteAccessibilityReason,
-				command.SatelliteSiteCapacityReason,
-				command.SatelliteSiteCurriculumSuitabilityReason,
-				command.GovernanceAndLeadership,
-				command.SatelliteSiteUsedForSpecialSchoolProvision,
-				command.SatelliteSiteProvisionManagement,
-				command.SatelliteSiteSafeguardingResponsibility,
-				command.SatelliteSiteMainstreamSupportReason,
-				command.SatelliteSiteAccommodationAgreementReason,
-				command.SatelliteSiteParentAndPupilViews,
-				command.SpecialistBaseChangeType,
-				command.LocalAuthorityPlacements,
-				command.IntegrationWithSchoolCommunity,
-				command.LargeSpecialistBaseJustification,
-				command.EligibleForInterventionMeasures,
-				command.EligibleForInterventionMeasuresReason,
-				command.ContinueMeetIndependentSchoolStandards,
-				command.NotMeetIndependentSchoolStandardsReason,
-				command.ContinueComplyWithFireSafetyOrder,
-				command.NotComplyWithFireSafetyOrderReason,
-				command.SenMainstreamPupilPlaceChangeType,
-				command.PublicSectorEqualityDutyStatement,
-				command.PsedImpactMitigation,
-				command.PupilEquityConsiderations,
-				command.LandTransactionProposalRequired,
-				command.LandTransactionProposalSubmitted,
-				command.LandTransactionProposalNotSubmittedReason,
-				command.PlanningPermissionRequired,
-				command.PlanningPermissionObtained,
-				command.PlanningPermissionNotObtainedReason,
-				command.FundingRequired,
-				command.FundingSecured,
-				command.FundingDetails,
-				command.SupplementaryImportWarnings
-			});
-		}
 	}
 }

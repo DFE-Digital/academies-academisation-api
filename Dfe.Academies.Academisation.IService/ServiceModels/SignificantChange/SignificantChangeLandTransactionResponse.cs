@@ -9,5 +9,6 @@ public class SignificantChangeLandTransactionResponse
 	public YesNoNotApplicableAnswer? LandTransactionConsent { get; set; }
 	public string? LandTransactionConsentAdditionalInfo { get; set; }
 	public string? LandTransactionSupportingEvidence { get; set; }
+	public SignificantChangeLandTransactionApplicationDataResponse? ApplicationData { get; set; }
 	public string Status { get; set; } = string.Empty;
 }

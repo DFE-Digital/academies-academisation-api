@@ -55,13 +55,13 @@ public class SignificantChangeApplicationImportLog : Entity, IAggregateRoot
 			receivedAt);
 	}
 
-	public void MarkSucceeded(int projectId, DateTime completedAt)
+	public void MarkSucceeded(int projectId, DateTime completedAt, string? recoveryPayloadJson = null)
 	{
 		SignificantChangeProjectId = projectId;
 		Status = SignificantChangeApplicationImportLogStatus.Succeeded;
 		CompletedAt = completedAt;
 		ValidationErrorsJson = null;
-		RecoveryPayloadJson = null;
+		RecoveryPayloadJson = recoveryPayloadJson;
 	}
 
 	public void MarkSucceededWithWarnings(

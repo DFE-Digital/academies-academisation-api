@@ -14,5 +14,6 @@ public class SignificantChangeOtherStakeholderEngagementResponse
 	public int? RelevantStakeholdersNotifiedOfAdmissionsChanges { get; set; }
 	public string? RelevantStakeholdersNotifiedOfAdmissionsChangesReason { get; set; }
 	public string? SupportingEvidence { get; set; }
+	public SignificantChangeOtherStakeholderEngagementApplicationDataResponse? ApplicationData { get; set; }
 	public string Status { get; set; } = string.Empty;
 }

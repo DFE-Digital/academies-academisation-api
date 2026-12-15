@@ -15,19 +15,28 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 	public class GetSignificantChangeProjectByIdQueryHandlerTests
 	{
 		private readonly Mock<ISignificantChangeProjectRepository> _repositoryMock;
+		private readonly Mock<ISignificantChangeApplicationImportLogRepository> _importLogRepositoryMock;
 		private readonly Mock<ISender> _senderMock;
 		private readonly GetSignificantChangeProjectByIdQueryHandler _handler;
 
 		public GetSignificantChangeProjectByIdQueryHandlerTests()
 		{
 			_repositoryMock = new Mock<ISignificantChangeProjectRepository>();
+			_importLogRepositoryMock = new Mock<ISignificantChangeApplicationImportLogRepository>();
 			var mapperConfiguration = new MapperConfiguration(configuration =>
 				configuration.AddProfile<SignificantChangeProjectMappingProfile>());
 			mapperConfiguration.AssertConfigurationIsValid();
 			var mapper = mapperConfiguration.CreateMapper();
 			_senderMock = new Mock<ISender>();
+			_importLogRepositoryMock
+				.Setup(repository => repository.GetLatestCompletedForProjectId(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((SignificantChangeApplicationImportLog?)null);
 
-			_handler = new GetSignificantChangeProjectByIdQueryHandler(_repositoryMock.Object, mapper, _senderMock.Object);
+			_handler = new GetSignificantChangeProjectByIdQueryHandler(
+				_repositoryMock.Object,
+				_importLogRepositoryMock.Object,
+				mapper,
+				_senderMock.Object);
 		}
 
 		[Fact]
@@ -131,6 +140,9 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			result.ApplicationInformation.ApplicationReference.Should().Be("APP-REF-123");
 			result.ApplicationInformation.FundingDetails.Should().Be("Funding details");
 			result.ApplicationInformation.ConsultationEvidenceFileIds.Should().Equal("FILE-1", "FILE-2");
+			result.Funding.ApplicationData.Should().NotBeNull();
+			result.Funding.ApplicationData!.ImportStatus.Should().Be(SignificantChangeApplicationImportGroupStatus.Succeeded);
+			result.Funding.ApplicationData.FundingDetails.Should().Be("Funding details");
 
 			result.ConsultationDuration.ConsultationLastedMinimumThreeWeeks.Should().Be((int)ConsultationDurationAnswer.No);
 			result.ConsultationDuration.ConsultationDurationNotMetReason.Should().Be("Consultation was too short");
@@ -229,6 +241,67 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			response.Recommendation.Recommendation.Should().BeNull();
 			response.Recommendation.RecommendationMoreInformation.Should().BeNull();
 			response.Recommendation.Status.Should().Be(nameof(SignificantChangeTaskStatus.NotStarted));
+			response.Funding.ApplicationData.Should().NotBeNull();
+			response.Funding.ApplicationData!.ImportStatus.Should().Be(SignificantChangeApplicationImportGroupStatus.NotAttempted);
+		}
+
+		[Fact]
+		public async Task Handle_Uses_group_outcomes_from_latest_import_log_for_task_application_data_status()
+		{
+			var query = new GetSignificantChangeProjectByIdQuery(11);
+			var project = new SignificantChangeProject(
+				SignificantChangeStatus.PreDecision,
+				new SignificantChangeProjectOptions(123456, 1, "Trust A", "10000001", "Change of age range", "School A"))
+			{
+				Id = query.Id
+			};
+
+			project.SetTrustApplication(new SignificantChangeTrustApplication
+			{
+				ApplicationId = "APP-456",
+				ApplicationReference = "APP-REF-456",
+				FundingRequired = true,
+				FundingSecured = false,
+				FundingDetails = "Funding details from application"
+			});
+			project.SetApplicationImportStatus(SignificantChangeApplicationImportStatus.PartiallySucceeded);
+
+			_repositoryMock.Setup(repository => repository.GetSignificantChangeProjectById(query.Id, CancellationToken.None))
+				.ReturnsAsync(project);
+			_senderMock.Setup(sender => sender.Send(It.IsAny<GetSignificantChangeDecisionQuery>(), CancellationToken.None))
+				.ReturnsAsync(new SignificantChangeDecisionServiceModel());
+
+			var importLog = SignificantChangeApplicationImportLog.CreateReceived(
+				applicationId: "APP-456",
+				applicationReference: "APP-REF-456",
+				serviceBusMessageId: null,
+				messageSchemaVersion: "2.0",
+				attemptNumber: 1,
+				receivedAt: DateTime.UtcNow);
+			importLog.MarkSucceeded(
+				projectId: query.Id,
+				completedAt: DateTime.UtcNow,
+				recoveryPayloadJson:
+				"""
+				{
+				  "groupOutcomes": [
+				    { "groupId": "funding", "status": "Failed" },
+				    { "groupId": "consultation", "status": "Succeeded" }
+				  ]
+				}
+				""");
+
+			_importLogRepositoryMock
+				.Setup(repository => repository.GetLatestCompletedForProjectId(query.Id, CancellationToken.None))
+				.ReturnsAsync(importLog);
+
+			var response = await _handler.Handle(query, CancellationToken.None);
+
+			response.Should().NotBeNull();
+			response!.Funding.ApplicationData.Should().NotBeNull();
+			response.Funding.ApplicationData!.ImportStatus.Should().Be(SignificantChangeApplicationImportGroupStatus.Failed);
+			response.ConsultationDuration.ApplicationData.Should().NotBeNull();
+			response.ConsultationDuration.ApplicationData!.ImportStatus.Should().Be(SignificantChangeApplicationImportGroupStatus.Succeeded);
 		}
 		
 		[Fact]

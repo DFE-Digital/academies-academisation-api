@@ -237,12 +237,22 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 
 		public void MarkApplicationImportSucceeded()
 		{
-			ApplicationImportStatus = SignificantChangeApplicationImportStatus.Succeeded;
+			SetApplicationImportStatus(SignificantChangeApplicationImportStatus.Succeeded);
 		}
 
 		public void MarkApplicationImportFailed()
 		{
-			ApplicationImportStatus = SignificantChangeApplicationImportStatus.Failed;
+			SetApplicationImportStatus(SignificantChangeApplicationImportStatus.Failed);
+		}
+
+		public void MarkApplicationImportPartiallySucceeded()
+		{
+			SetApplicationImportStatus(SignificantChangeApplicationImportStatus.PartiallySucceeded);
+		}
+
+		public void SetApplicationImportStatus(SignificantChangeApplicationImportStatus status)
+		{
+			ApplicationImportStatus = status;
 		}
 
 		public void SetEqualitiesImpactAssessment(bool? equalitiesImpactAssessmentCompleted, string? equalitiesImpactAssessmentNoReason,

@@ -66,6 +66,9 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockTransmissionLogRepository
 				.Setup(x => x.CountForApplicationId(It.IsAny<string>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(0);
+			_mockTransmissionLogRepository
+				.Setup(x => x.GetLatestCompletedForApplicationId(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((SignificantChangeApplicationImportLog?)null);
 
 			_mockSignificantChangeProjectRepository
 				.Setup(x => x.GetByApplicationId(It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -392,7 +395,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 
 			result.Should().BeOfType<CreateSuccessResult<SignificantChangeProjectResponse>>();
 			CreateSuccessResult<SignificantChangeProjectResponse> successResult = (CreateSuccessResult<SignificantChangeProjectResponse>)result;
-			successResult.Payload.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.Failed);
+			successResult.Payload.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.PartiallySucceeded);
 			successResult.Payload.ValidationErrorCount.Should().Be(1);
 		}
 
@@ -412,8 +415,68 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 
 			result.Should().BeOfType<CreateSuccessResult<SignificantChangeProjectResponse>>();
 			CreateSuccessResult<SignificantChangeProjectResponse> successResult = (CreateSuccessResult<SignificantChangeProjectResponse>)result;
+			successResult.Payload.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.Succeeded);
+			successResult.Payload.ValidationErrorCount.Should().Be(1);
+		}
+
+		[Fact]
+		public async Task Handle_MalformedSupplementaryProperty_FailsOnlyAffectedGroup()
+		{
+			SignificantChangeProject? persisted = null;
+			_mockSignificantChangeProjectRepository
+				.Setup(x => x.Insert(It.IsAny<SignificantChangeProject>()))
+				.Callback<SignificantChangeProject>(project => persisted = project);
+
+			var handler = CreateHandler();
+			var request = CreateValidCommand() with
+			{
+				FundingRequired = true,
+				FundingDetails = new string('x', 5001),
+				ConsultationOutcomesSummary = "Consultation summary remains valid"
+			};
+
+			var result = await handler.Handle(request, default);
+
+			result.Should().BeOfType<CreateSuccessResult<SignificantChangeProjectResponse>>();
+			CreateSuccessResult<SignificantChangeProjectResponse> successResult = (CreateSuccessResult<SignificantChangeProjectResponse>)result;
+			successResult.Payload.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.PartiallySucceeded);
+			successResult.Payload.ValidationErrorCount.Should().Be(1);
+
+			persisted.Should().NotBeNull();
+			persisted!.TrustApplication.ConsultationOutcomesSummary.Should().Be("Consultation summary remains valid");
+			persisted.TrustApplication.FundingDetails.Should().BeNull();
+		}
+
+		[Fact]
+		public async Task Handle_AllApplicableSupplementaryGroupsFail_ProjectIsStillCreated()
+		{
+			SignificantChangeProject? persisted = null;
+			_mockSignificantChangeProjectRepository
+				.Setup(x => x.Insert(It.IsAny<SignificantChangeProject>()))
+				.Callback<SignificantChangeProject>(project => persisted = project);
+
+			var handler = CreateHandler();
+			var request = new CreateSignificantProjectCommand(
+				Urn: urn,
+				Tier: 2,
+				Route: "Change of age range",
+				ApplicationId: "SC-2026-FAILED-GROUPS",
+				ApplicationReference: "SC_FAILED_GROUPS")
+			{
+				FundingRequired = true,
+				FundingDetails = new string('x', 5001)
+			};
+
+			var result = await handler.Handle(request, default);
+
+			result.Should().BeOfType<CreateSuccessResult<SignificantChangeProjectResponse>>();
+			CreateSuccessResult<SignificantChangeProjectResponse> successResult = (CreateSuccessResult<SignificantChangeProjectResponse>)result;
 			successResult.Payload.ApplicationImportStatus.Should().Be(SignificantChangeApplicationImportStatus.Failed);
 			successResult.Payload.ValidationErrorCount.Should().Be(1);
+
+			persisted.Should().NotBeNull();
+			persisted!.TrustApplication.ApplicationId.Should().Be("SC-2026-FAILED-GROUPS");
+			persisted.TrustApplication.FundingDetails.Should().BeNull();
 		}
 
 		[Fact]

@@ -8,5 +8,6 @@ public sealed record SignificantChangeLocalSenPlansResponse
 	public YesNoNotApplicableAnswer? Answer { get; init; }
 	public string? AdditionalInformation { get; init; }
 	public string? SupportingEvidence { get; init; }
+	public SignificantChangeLocalSenPlansApplicationDataResponse? ApplicationData { get; set; }
 	public string Status { get; init; } = string.Empty;
 }

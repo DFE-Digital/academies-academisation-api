@@ -7,6 +7,7 @@ namespace Dfe.Academies.Academisation.IService.ServiceModels.SignificantChange
 		public PlanningPermissionAnswer PlanningPermissionAnswer { get; set; }
 		public string? AdditionalInformation { get; set; } = null;
 		public string? SupportingEvidence { get; set; } = null;
+		public SignificantChangePlanningPermissionApplicationDataResponse? ApplicationData { get; set; }
 		public string Status { get; set; } = string.Empty;
 	}
 }

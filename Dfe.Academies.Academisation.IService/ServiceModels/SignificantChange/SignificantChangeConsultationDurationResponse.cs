@@ -8,5 +8,6 @@ public class SignificantChangeConsultationDurationResponse
 	[JsonProperty(NullValueHandling = NullValueHandling.Include)]
 	public int? ConsultationLastedMinimumThreeWeeks { get; set; }
 	public string? ConsultationDurationNotMetReason { get; set; }
+	public SignificantChangeConsultationApplicationDataResponse? ApplicationData { get; set; }
 	public string Status { get; set; } = string.Empty;
 }
