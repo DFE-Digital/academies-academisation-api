@@ -59,6 +59,45 @@ namespace Dfe.Academies.Academisation.Service.Queries
 			return result.Status == AcademiesApiLookupStatus.Success ? result.Value : null;
 		}
 
+		public async Task<AcademiesApiLookupResult<TrustDto>> GetTrustByEstablishmentUrnWithStatus(int urn)
+		{
+			var client = academiesApiClientFactory.Create(correlationContext);
+			var request = new UrnRequestModel
+			{
+				Urns = [urn]
+			};
+
+			var response = await client.PostAsJsonAsync("v4/trusts/establishments/urns", request);
+
+			if (response.StatusCode == HttpStatusCode.NotFound)
+			{
+				return new AcademiesApiLookupResult<TrustDto>(AcademiesApiLookupStatus.NotFound, StatusCode: response.StatusCode);
+			}
+
+			if (!response.IsSuccessStatusCode)
+			{
+				logger.LogError("Request for trust by establishment urn failed for urn - {Urn}, statuscode - {StatusCode}", urn, response!.StatusCode);
+				return new AcademiesApiLookupResult<TrustDto>(AcademiesApiLookupStatus.Failed, StatusCode: response.StatusCode);
+			}
+
+			Dictionary<string, TrustDto>? trustsByUrn = await response.Content.ReadFromJsonAsync<Dictionary<string, TrustDto>>();
+			if (trustsByUrn is null || trustsByUrn.Count == 0)
+			{
+				return new AcademiesApiLookupResult<TrustDto>(AcademiesApiLookupStatus.NotFound, StatusCode: response.StatusCode);
+			}
+
+			string urnKey = urn.ToString();
+			if (trustsByUrn.TryGetValue(urnKey, out TrustDto? trustByUrn) && trustByUrn is not null)
+			{
+				return new AcademiesApiLookupResult<TrustDto>(AcademiesApiLookupStatus.Success, trustByUrn, response.StatusCode);
+			}
+
+			TrustDto? trust = trustsByUrn.Values.FirstOrDefault(trust => trust is not null);
+			return trust is not null
+				? new AcademiesApiLookupResult<TrustDto>(AcademiesApiLookupStatus.Success, trust, response.StatusCode)
+				: new AcademiesApiLookupResult<TrustDto>(AcademiesApiLookupStatus.NotFound, StatusCode: response.StatusCode);
+		}
+
 		public async Task<AcademiesApiLookupResult<TrustDto>> GetTrustWithStatus(string ukprn)
 		{
 			var client = academiesApiClientFactory.Create(correlationContext);

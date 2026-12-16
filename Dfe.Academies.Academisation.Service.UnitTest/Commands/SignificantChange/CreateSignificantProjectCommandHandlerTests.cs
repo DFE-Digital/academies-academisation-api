@@ -50,7 +50,12 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			_mockAcademiesQueryService.Setup(x => x.GetTrustWithStatus(trustUkprn))
 				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
 					AcademiesApiLookupStatus.Success,
-					new TrustDto { Name = trustName, CompaniesHouseNumber = companiesHouseNumber }));
+					new TrustDto { Name = trustName, Ukprn = trustUkprn, CompaniesHouseNumber = companiesHouseNumber }));
+
+			_mockAcademiesQueryService.Setup(x => x.GetTrustByEstablishmentUrnWithStatus(urn))
+				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
+					AcademiesApiLookupStatus.Success,
+					new TrustDto { Name = trustName, Ukprn = trustUkprn, CompaniesHouseNumber = companiesHouseNumber }));
 
 			_mockAcademiesQueryService.Setup(x => x.GetEstablishmentWithStatus(urn))
 				.ReturnsAsync(new AcademiesApiLookupResult<EstablishmentDto>(
@@ -126,7 +131,8 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			)), Times.Once);
 
 			_mockAcademiesQueryService.Verify(x => x.GetEstablishmentWithStatus(request.Urn), Times.Once);
-			_mockAcademiesQueryService.Verify(x => x.GetTrustWithStatus(trustUkprn), Times.Once);
+			_mockAcademiesQueryService.Verify(x => x.GetTrustByEstablishmentUrnWithStatus(request.Urn), Times.Once);
+			_mockAcademiesQueryService.Verify(x => x.GetTrustWithStatus(It.IsAny<string>()), Times.Never);
 
 			_mockSignificantChangeProjectRepository.Verify(x =>
 				x.UnitOfWork.SaveChangesAsync(It.Is<CancellationToken>(c => c == cancellationToken)), Times.AtLeastOnce);
@@ -236,6 +242,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			((CreateValidationErrorResult)result).ValidationErrors
 				.Should().ContainSingle(e => e.PropertyName == "Route");
 
+			_mockAcademiesQueryService.Verify(x => x.GetTrustByEstablishmentUrnWithStatus(It.IsAny<int>()), Times.Never);
 			_mockAcademiesQueryService.Verify(x => x.GetTrustWithStatus(It.IsAny<string>()), Times.Never);
 			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
 			_mockTransmissionLogRepository.Verify(x =>
@@ -245,6 +252,11 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 		[Fact]
 		public async Task Handle_TrustNotFound_ReturnsValidationErrorAndDoesNotPersist()
 		{
+			_mockAcademiesQueryService.Setup(x => x.GetTrustByEstablishmentUrnWithStatus(urn))
+				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
+					AcademiesApiLookupStatus.NotFound,
+					StatusCode: System.Net.HttpStatusCode.NotFound));
+
 			_mockAcademiesQueryService.Setup(x => x.GetTrustWithStatus(trustUkprn))
 				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
 					AcademiesApiLookupStatus.NotFound,
@@ -313,6 +325,10 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 						Gor = new NameAndCodeDto { Name = regionName },
 						EstablishmentGroupType = new NameAndCodeDto { Code = null! }
 					}));
+			_mockAcademiesQueryService.Setup(x => x.GetTrustByEstablishmentUrnWithStatus(urn))
+				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
+					AcademiesApiLookupStatus.NotFound,
+					StatusCode: System.Net.HttpStatusCode.NotFound));
 
 			var handler = CreateHandler();
 			var request = CreateValidCommand();
@@ -322,6 +338,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			((CreateValidationErrorResult)result).ValidationErrors
 				.Should().ContainSingle(e => e.PropertyName == "TrustUkprn");
 
+			_mockAcademiesQueryService.Verify(x => x.GetTrustByEstablishmentUrnWithStatus(request.Urn), Times.Once);
 			_mockAcademiesQueryService.Verify(x => x.GetTrustWithStatus(It.IsAny<string>()), Times.Never);
 			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
 		}
@@ -342,6 +359,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 			((CreateValidationErrorResult)result).ValidationErrors
 				.Should().ContainSingle(e => e.PropertyName == "UrnLookup");
 
+			_mockAcademiesQueryService.Verify(x => x.GetTrustByEstablishmentUrnWithStatus(It.IsAny<int>()), Times.Never);
 			_mockAcademiesQueryService.Verify(x => x.GetTrustWithStatus(It.IsAny<string>()), Times.Never);
 			_mockSignificantChangeProjectRepository.Verify(x => x.Insert(It.IsAny<SignificantChangeProject>()), Times.Never);
 		}
@@ -349,6 +367,11 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Commands.SignificantChang
 		[Fact]
 		public async Task Handle_TrustLookupFailure_ReturnsValidationErrorAndDoesNotPersist()
 		{
+			_mockAcademiesQueryService.Setup(x => x.GetTrustByEstablishmentUrnWithStatus(urn))
+				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
+					AcademiesApiLookupStatus.NotFound,
+					StatusCode: System.Net.HttpStatusCode.NotFound));
+
 			_mockAcademiesQueryService.Setup(x => x.GetTrustWithStatus(trustUkprn))
 				.ReturnsAsync(new AcademiesApiLookupResult<TrustDto>(
 					AcademiesApiLookupStatus.Failed,
