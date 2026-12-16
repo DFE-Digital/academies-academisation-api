@@ -6,8 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
  
-## [Unreleased](https://github.com/DFE-Digital/academies-academisation-api/compare/production-2026-11-25.791...HEAD)
+## [Unreleased](https://github.com/DFE-Digital/academies-academisation-api/compare/production-2026-12-16.808...HEAD)
 Note: remember to update unrelease section when creating a new release.
+
+
+---
+
+## [10.3.0][10.3.0] - 2026-12-16
+### Added
 - [311062](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/311062) - Add Trust experience and governance task for significant change
 - [313719](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/313719) - Post gap analysis - sig project list
 - [311057](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/311057) - Add Task - Impact on SEN Provision for significant change
@@ -16,6 +22,7 @@ Note: remember to update unrelease section when creating a new release.
 - [313779](https://dfe-gov-uk.visualstudio.com/Academies-and-Free-Schools-SIP/_workitems/edit/313779) - Change the project Sub-type for significant change
 
 ---
+
 ## [10.2.0][10.2.0] - 2026-11-25
 
 ### Added
@@ -559,6 +566,8 @@ Note: remember to update unrelease section when creating a new release.
 * User Story 129594 : The Local Authority and Region for a school is now passed up to the Academisation Api during involuntary project creation. This avoids the delay in populating the two values within the Academisation Api as they're already known during the conversion process.
 * LA Dates can be set back to null
 ---
+
+[10.3.0]: https://github.com/DFE-Digital/academies-academisation-api/releases/tag/production-2026-12-16.808
 [10.2.0]: https://github.com/DFE-Digital/academies-academisation-api/releases/tag/production-2026-11-25.791
 [10.1.0]: https://github.com/DFE-Digital/academies-academisation-api/releases/tag/production-2026-10-26.727
 [10.0.0]: https://github.com/DFE-Digital/academies-academisation-api/releases/tag/production-2026-08-26.647
