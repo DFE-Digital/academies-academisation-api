@@ -11,6 +11,7 @@ namespace Dfe.Academies.Academisation.IService.ServiceModels.SignificantChange
 		public string? AdmissionsVariationPupilPlacePlanningSupportiveAdditionalInformation { get; set; }
 		public bool? AdmissionsVariationAdmissionsTeamSupportive { get; set; }
 		public string? AdmissionsVariationAdmissionsTeamSupportiveAdditionalInformation { get; set; }
+		public SignificantChangeAdmissionsVariationApplicationDataResponse? ApplicationData { get; set; }
 		public string Status { get; set; } = string.Empty;
 	}
 }

@@ -8,5 +8,6 @@ public sealed record SignificantChangeImpactOnSenProvisionResponse
 	public YesNoNotApplicableAnswer? Answer { get; init; }
 	public string? AdditionalInformation { get; init; }
 	public string? SupportingEvidence { get; init; }
+	public SignificantChangeImpactOnSenProvisionApplicationDataResponse? ApplicationData { get; set; }
 	public string Status { get; init; } = string.Empty;
 }

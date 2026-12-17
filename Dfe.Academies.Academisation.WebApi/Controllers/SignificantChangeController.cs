@@ -51,6 +51,7 @@ namespace Dfe.Academies.Academisation.WebApi.Controllers
 
 		[HttpPost(Name = "CreateSignificantProject")]
 		[ProducesResponseType(StatusCodes.Status201Created)]
+		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
 		public async Task<ActionResult<SignificantChangeProjectResponse>> CreateSignificantProject(
@@ -62,8 +63,11 @@ namespace Dfe.Academies.Academisation.WebApi.Controllers
 
 			return result switch
 			{
-				CreateSuccessResult<SignificantChangeProjectResponse> successResult => Created($"/significant-change/{successResult.Payload.Urn}", successResult.Payload),
-				CreateValidationErrorResult => NotFound(),
+				CreateSuccessResult<SignificantChangeProjectResponse> successResult when successResult.Payload.IsIdempotentRequest
+					=> Ok(successResult.Payload),
+				CreateSuccessResult<SignificantChangeProjectResponse> successResult
+					=> Created($"/significant-change/{successResult.Payload.Urn}", successResult.Payload),
+				CreateValidationErrorResult validationErrorResult => BadRequest(validationErrorResult.ValidationErrors),
 				null => BadRequest(),
 				_ => throw new NotImplementedException()
 			};

@@ -44,7 +44,7 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
                 SchoolName = "Test School",
                 Tier = command.Tier,
                 TrustName = "Test Trust",
-                TrustUkprn = command.TrustUkprn,
+                TrustUkprn = "12345678",
                 TypeOfSignificantChange = command.Route,
                 ApplicationId = command.ApplicationId ?? string.Empty,
                 ApplicationReference = command.ApplicationReference ?? string.Empty,
@@ -76,18 +76,18 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
         }
 
         [Fact]
-        public async Task CreateSignificantProject_ReturnsNotFound_WhenValidationErrorReturned()
+        public async Task CreateSignificantProject_ReturnsBadRequest_WhenValidationErrorReturned()
         {
             var command = CreateValidCommand();
 
             _mockMediator
                 .Setup(m => m.Send(It.IsAny<CreateSignificantProjectCommand>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new CreateValidationErrorResult(
-                    [new ValidationError("TrustUkprn", $"Trust with UKPRN {command.TrustUkprn} not found")]));
+                    [new ValidationError("TrustUkprn", "Trust with UKPRN 12345678 not found")]));
 
             var result = await _controller.CreateSignificantProject(command, CancellationToken.None);
 
-            result.Result.Should().BeOfType<NotFoundResult>();
+            result.Result.Should().BeOfType<BadRequestObjectResult>();
         }
 
         [Fact]
@@ -1202,9 +1202,10 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
                 Urn: 123456,
                 Tier: 2,
                 Route: "Change of age range",
-                TrustUkprn: "12345678",
-                ApplicationId: null,
-                ApplicationReference: null);
+                ApplicationId: "SC-2026-0001",
+                ApplicationReference: "SC_12345")
+            {
+            };
         }
 
         private static GetSignificantProjectsQuery CreateValidQuery()

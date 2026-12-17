@@ -1,0 +1,14 @@
+using Dfe.Academies.Academisation.Domain.SignificantChange;
+
+namespace Dfe.Academies.Academisation.Service.SignificantChange;
+
+internal sealed record SignificantChangeApplicationImportGroupOutcome(
+	string GroupId,
+	SignificantChangeApplicationImportGroupStatus Status,
+	IReadOnlyList<SignificantChangeApplicationImportError> Errors,
+	IReadOnlyList<SignificantChangeApplicationImportError> Warnings);
+
+internal sealed record SignificantChangeSupplementaryImportResult(
+	SignificantChangeApplicationImportStatus OverallStatus,
+	IReadOnlyList<SignificantChangeApplicationImportGroupOutcome> GroupOutcomes,
+	IReadOnlyList<SignificantChangeApplicationImportError> Issues);

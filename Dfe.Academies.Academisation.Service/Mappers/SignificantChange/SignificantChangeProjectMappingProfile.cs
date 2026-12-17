@@ -10,7 +10,23 @@ public class SignificantChangeProjectMappingProfile : Profile
 {
 	public SignificantChangeProjectMappingProfile()
 	{
+		CreateMap<SignificantChangeTrustApplication, SignificantChangeApplicationInformationResponse>()
+			.ForMember(destination => destination.ApplicationImportStatus,
+				options => options.Ignore());
+
 		CreateMap<SignificantChangeProject, SignificantChangeProjectDto>()
+			.ForMember(destination => destination.ApplicationId,
+				options => options.MapFrom(source => source.TrustApplication.ApplicationId))
+			.ForMember(destination => destination.ApplicationReference,
+				options => options.MapFrom(source => source.TrustApplication.ApplicationReference))
+			.ForMember(destination => destination.ApplicationInformation,
+				options => options.MapFrom(source => source.TrustApplication))
+			.ForPath(destination => destination.ApplicationInformation.ApplicationImportStatus,
+				options => options.MapFrom(source => source.ApplicationImportStatus))
+			.ForMember(destination => destination.SignificantChangeApplicationImportLogId,
+				options => options.Ignore())
+			.ForMember(destination => destination.ValidationErrorCount,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.Status.ToString()))
 			.ForMember(destination => destination.TrustConsultedStakeholders,
@@ -256,6 +272,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 		CreateMap<SignificantChangeProjectDto, SignificantChangeConsultationDurationResponse>()
 			.ForMember(destination => destination.ConsultationLastedMinimumThreeWeeks,
 				options => options.MapFrom(source => (int?)source.ConsultationLastedMinimumThreeWeeks))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.ConsultationDurationTaskStatus));
 
@@ -264,10 +282,14 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.FundingAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.FundingSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.FundingTaskStatus));
 
 		CreateMap<SignificantChangeProjectDto, SignificantChangeLocalAuthorityObjectionsResponse>()
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.LocalAuthorityObjectionsTaskStatus));
 
@@ -288,6 +310,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.FhaRisksOrIssuesRaisedTaskStatus));
 
         CreateMap<SignificantChangeProjectDto, EqualitiesImpactAssessmentResponse>()
+            .ForMember(destination => destination.ApplicationData,
+                options => options.Ignore())
             .ForMember(destination => destination.Status,
                 options => options.MapFrom(source => source.EqualitiesTaskStatus));
 
@@ -300,14 +324,20 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => (int?)source.ReligiousBodyConsentGranted))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.ReligiousBodySupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.ReligiousBodyConsultationTaskStatus));
 		
 		CreateMap<SignificantChangeProjectDto, SignificantChangeProjectDatesResponse>()
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.ConfirmProjectDatesTaskStatus));
 
 		CreateMap<SignificantChangeProjectDto, SignificantChangeLandTransactionResponse>()
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status, 
 				options => options.MapFrom(source => source.LandTransactionTaskStatus));
 
@@ -316,6 +346,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => (int?)source.RelevantStakeholdersNotifiedOfAdmissionsChanges))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.OtherStakeholderEngagementSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.OtherStakeholderEngagementTaskStatus));
 
@@ -326,6 +358,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.PlanningPermissionAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.PlanningPermissionSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.PlanningPermissionTaskStatus));
 
@@ -338,12 +372,16 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.OfstedAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.OfstedSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.OfstedTaskStatus));
 
 		CreateMap<SignificantChangeProjectDto, SignificantChangeAdmissionsVariationRecommendationResponse>()
 			.ForMember(destination => destination.AdmissionsVariationRecommendationAnswer,
 				options => options.MapFrom(source => source.AdmissionsVariationRecommendation))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.AdmissionsVariationRecommendationTaskStatus));
 		CreateMap<SignificantChangeProjectDto, SignificantChangeRecommendationResponse>()
@@ -365,6 +403,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.SpecialSchoolSatelliteConsiderationsAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.SpecialSchoolSatelliteConsiderationsSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.SpecialSchoolSatelliteConsiderationsTaskStatus));
 
@@ -375,6 +415,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.SatelliteSiteArrangementAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.SatelliteSiteArrangementSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.SatelliteSiteArrangementTaskStatus));
 
@@ -385,6 +427,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.MainstreamSchoolSatelliteConsiderationsAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.MainstreamSchoolSatelliteConsiderationsSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.MainstreamSchoolSatelliteConsiderationsTaskStatus));
 
@@ -395,6 +439,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.SpecialistBaseConsiderationsAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.SpecialistBaseConsiderationsSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.SpecialistBaseConsiderationsTaskStatus));
 
@@ -405,6 +451,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.TrustExperienceAndGovernanceAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.TrustExperienceAndGovernanceSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.TrustExperienceAndGovernanceTaskStatus));
 
@@ -415,6 +463,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.LocalSenPlansAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.LocalSenPlansSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.LocalSenPlansTaskStatus));
 
@@ -425,6 +475,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.ImpactOnSenProvisionAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.ImpactOnSenProvisionSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.ImpactOnSenProvisionTaskStatus));
 
@@ -435,6 +487,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.AcademyPerformanceConcernsAdditionalInformation))
 			.ForMember(destination => destination.SupportingEvidence,
 				options => options.MapFrom(source => source.AcademyPerformanceConcernsSupportingEvidence))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.AcademyPerformanceConcernsTaskStatus));
 
@@ -455,6 +509,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.AdmissionsVariationAdmissionsTeamSupportive))
 			.ForMember(destination => destination.AdmissionsVariationAdmissionsTeamSupportiveAdditionalInformation,
 				options => options.MapFrom(source => source.AdmissionsVariationAdmissionsTeamSupportiveAdditionalInformation))
+			.ForMember(destination => destination.ApplicationData,
+				options => options.Ignore())
 			.ForMember(destination => destination.Status,
 				options => options.MapFrom(source => source.AdmissionsVariationTaskStatus));
 
@@ -465,6 +521,8 @@ public class SignificantChangeProjectMappingProfile : Profile
 				options => options.MapFrom(source => source.ApplicationId ?? string.Empty))
 			.ForMember(destination => destination.ApplicationReference,
 				options => options.MapFrom(source => source.ApplicationReference ?? string.Empty))
+			.ForMember(destination => destination.IsIdempotentRequest,
+				options => options.Ignore())
 			.ForMember(destination => destination.AssignedUser,
 				options => options.MapFrom(source => source.AssignedUserId == null
 					? null
