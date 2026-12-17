@@ -1,4 +1,4 @@
-﻿using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
+using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 
 namespace Dfe.Academies.Academisation.IService.ServiceModels.SignificantChange;
@@ -25,6 +25,7 @@ public class SignificantChangeProjectDto
 	public string? TrustConsultedStakeholdersNotConsultedReason { get; set; }
 	public ConsultationDurationAnswer? ConsultationLastedMinimumThreeWeeks { get; set; }
 	public string? ConsultationDurationNotMetReason { get; set; }
+	public string? ConsultationDurationSupportingEvidence { get; set; }
 	public string ConsultationDurationTaskStatus { get; set; } = string.Empty;
 
 

@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Text.Json;
 using Dfe.Academies.Academisation.Domain.ApplicationAggregate;
 using Dfe.Academies.Academisation.Domain.ApplicationAggregate.Schools;
@@ -1010,6 +1010,7 @@ public class AcademisationContext(DbContextOptions<AcademisationContext> options
 			details.Property(d => d.TrustConsultedStakeholdersNotConsultedReason).HasColumnName("TrustConsultedStakeholdersNotConsultedReason");
 			details.Property(d => d.ConsultationLastedMinimumThreeWeeks).HasConversion<string>().HasColumnName("ConsultationLastedMinimumThreeWeeks");
 			details.Property(d => d.ConsultationDurationNotMetReason).HasColumnName("ConsultationDurationNotMetReason");
+			details.Property(d => d.ConsultationDurationSupportingEvidence).HasColumnName("ConsultationDurationSupportingEvidence");
 			details.Property(d => d.FundingAnswer).HasConversion<string>().HasColumnName("FundingAnswer");
 			details.Property(d => d.FundingAdditionalInformation).HasColumnName("FundingAdditionalInformation");
 			details.Property(d => d.FundingSupportingEvidence).HasColumnName("FundingSupportingEvidence");

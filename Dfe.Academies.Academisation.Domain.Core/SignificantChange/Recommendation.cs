@@ -3,7 +3,8 @@
 	public enum Recommendation
 	{
 		Approve = 0,
-		Decline = 1,
-		Withdraw = 2
+		ApproveWithConditions = 1,
+		Decline = 2,
+		Withdraw = 3
 	}
 }

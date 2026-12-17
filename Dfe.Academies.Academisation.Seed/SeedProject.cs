@@ -1,4 +1,4 @@
-﻿using Dfe.Academies.Academisation.Data;
+using Dfe.Academies.Academisation.Data;
 using Dfe.Academies.Academisation.Domain.Core.ProjectAggregate;
 using Dfe.Academies.Academisation.Domain.ProjectAggregate;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
@@ -288,7 +288,8 @@ public static class SeedProject
 			Optional(consultationDuration),
 			consultationDuration == ConsultationDurationAnswer.No
 				? OptionalRef("Initial consultation did not meet minimum period due to exceptional operational pressures.")
-				: null);
+				: null,
+			OptionalRef("https://example.sharepoint.com/consultation-evidence"));
 
 		var equalitiesImpact = Optional(Pick(ProjectConsts.EqualitiesImpacts));
 		project.SetEqualitiesImpactAssessment(

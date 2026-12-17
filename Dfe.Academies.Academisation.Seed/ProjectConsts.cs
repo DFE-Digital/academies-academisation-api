@@ -1,4 +1,4 @@
-﻿using Dfe.Academies.Academisation.Domain.SignificantChange;
+using Dfe.Academies.Academisation.Domain.SignificantChange;
 
 namespace Dfe.Academies.Academisation.Seed
 {
@@ -118,7 +118,6 @@ namespace Dfe.Academies.Academisation.Seed
 		public static ConsultationDurationAnswer[] ConsultationDurationAnswers { get; } =
 		[
 			ConsultationDurationAnswer.Yes,
-			ConsultationDurationAnswer.NoSatisfactoryConsultationCarriedOut,
 			ConsultationDurationAnswer.No,
 		];
 		

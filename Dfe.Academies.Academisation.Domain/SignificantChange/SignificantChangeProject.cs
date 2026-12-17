@@ -1,4 +1,4 @@
-﻿using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
+using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 using Dfe.Academies.Academisation.Domain.SeedWork;
 
 namespace Dfe.Academies.Academisation.Domain.SignificantChange
@@ -98,13 +98,15 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 
 		public void SetConsultationDuration(
 			ConsultationDurationAnswer? consultationLastedMinimumThreeWeeks,
-			string? consultationDurationNotMetReason)
+			string? consultationDurationNotMetReason,
+			string? supportingEvidence = null)
 		{
 			Details.ConsultationLastedMinimumThreeWeeks = consultationLastedMinimumThreeWeeks;
 			Details.ConsultationDurationNotMetReason =
 				consultationLastedMinimumThreeWeeks is ConsultationDurationAnswer.No
 					? consultationDurationNotMetReason
 					: null;
+			Details.ConsultationDurationSupportingEvidence = supportingEvidence;
 
 			SetProjectTier();
 		}
@@ -211,7 +213,8 @@ namespace Dfe.Academies.Academisation.Domain.SignificantChange
 		public void SetRecommendation(Recommendation? recommendation, string? recommendationMoreInformation)
 		{
 			Details.Recommendation = recommendation;
-			Details.RecommendationMoreInformation = recommendationMoreInformation;
+			Details.RecommendationMoreInformation =
+				recommendation is Recommendation.Approve ? null : recommendationMoreInformation;
 		}
 
 		public static SignificantChangeProject Create(SignificantChangeProjectOptions options, DateTime createdOn)

@@ -1,4 +1,4 @@
-﻿using System.Threading;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
@@ -681,8 +681,9 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
 		{
 			var routeId = 100;
 			var request = new SetSignificantChangeConsultationDurationPublicCommand(
-				consultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.No,
-				consultationDurationNotMetReason: "Consultation ran for two weeks only");
+				ConsultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.No,
+				ConsultationDurationNotMetReason: "Consultation ran for two weeks only",
+				SupportingEvidenceSharepointLink: "https://example.sharepoint.com/evidence");
 
 			_mockMediator
 				.Setup(m => m.Send(It.IsAny<SetSignificantChangeConsultationDurationCommand>(), It.IsAny<CancellationToken>()))
@@ -703,8 +704,9 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
 		public async Task SetConsultationDuration_ReturnsNotFound_WhenProjectDoesNotExist()
 		{
 			var request = new SetSignificantChangeConsultationDurationPublicCommand(
-				consultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.Yes,
-				consultationDurationNotMetReason: null);
+				ConsultationLastedMinimumThreeWeeks: ConsultationDurationAnswer.Yes,
+				ConsultationDurationNotMetReason: null,
+				SupportingEvidenceSharepointLink: null);
 
 			_mockMediator
 				.Setup(m => m.Send(It.IsAny<SetSignificantChangeConsultationDurationCommand>(), It.IsAny<CancellationToken>()))
@@ -719,8 +721,9 @@ namespace Dfe.Academies.Academisation.WebApi.UnitTest.Controller
 		public async Task SetConsultationDuration_ReturnsBadRequest_WhenValidationFails()
 		{
 			var request = new SetSignificantChangeConsultationDurationPublicCommand(
-				consultationLastedMinimumThreeWeeks: null,
-				consultationDurationNotMetReason: null);
+				ConsultationLastedMinimumThreeWeeks: null,
+				ConsultationDurationNotMetReason: null,
+				SupportingEvidenceSharepointLink: null);
 
 			var validationErrors = new[]
 			{

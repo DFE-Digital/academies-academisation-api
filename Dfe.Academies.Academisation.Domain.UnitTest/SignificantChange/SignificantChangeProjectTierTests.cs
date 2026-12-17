@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 using FluentAssertions;
 using Xunit;
@@ -321,10 +321,10 @@ namespace Dfe.Academies.Academisation.Domain.UnitTest.SignificantChange
 		}
 
 		[Fact]
-		public void SetProjectTier_WhenConsultationIsNoSatisfactoryConsultationCarriedOut_SetsTierOne()
+		public void SetProjectTier_WhenConsultationIsYes_SetsTierOne()
 		{
 			var project = CreateTierOneProject();
-			project.Details.ConsultationLastedMinimumThreeWeeks = ConsultationDurationAnswer.NoSatisfactoryConsultationCarriedOut;
+			project.Details.ConsultationLastedMinimumThreeWeeks = ConsultationDurationAnswer.Yes;
 
 			project.SetProjectTier();
 

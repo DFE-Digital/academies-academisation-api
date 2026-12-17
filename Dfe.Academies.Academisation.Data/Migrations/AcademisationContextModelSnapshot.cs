@@ -2534,6 +2534,10 @@ namespace Dfe.Academies.Academisation.Data.Migrations
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("ConsultationDurationNotMetReason");
 
+                            b1.Property<string>("ConsultationDurationSupportingEvidence")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ConsultationDurationSupportingEvidence");
+
                             b1.Property<string>("ConsultationLastedMinimumThreeWeeks")
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("ConsultationLastedMinimumThreeWeeks");

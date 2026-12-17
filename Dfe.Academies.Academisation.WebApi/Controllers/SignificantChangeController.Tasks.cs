@@ -180,9 +180,10 @@ namespace Dfe.Academies.Academisation.WebApi.Controllers
 			[FromBody] SetSignificantChangeConsultationDurationPublicCommand request)
 		{
 			var command = new SetSignificantChangeConsultationDurationCommand(
-				id: id,
-				consultationLastedMinimumThreeWeeks: request.ConsultationLastedMinimumThreeWeeks,
-				consultationDurationNotMetReason: request.ConsultationDurationNotMetReason);
+				id,
+				request.ConsultationLastedMinimumThreeWeeks,
+				request.ConsultationDurationNotMetReason,
+				request.SupportingEvidenceSharepointLink);
 
 			CommandResult result = await _mediator.Send(command);
 

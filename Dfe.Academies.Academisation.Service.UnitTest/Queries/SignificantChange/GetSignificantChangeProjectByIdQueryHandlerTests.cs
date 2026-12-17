@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 using Dfe.Academies.Academisation.Domain.SignificantChange;
 using Dfe.Academies.Academisation.IService.ServiceModels.Legacy.ProjectAggregate;
@@ -71,7 +71,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 				YesNoNotApplicableAnswer.No,
 				"Admissions stakeholders not notified",
 				"https://example.com/stakeholder-evidence");
-			project.SetConsultationDuration(ConsultationDurationAnswer.No, "Consultation was too short");
+			project.SetConsultationDuration(ConsultationDurationAnswer.No, "Consultation was too short", "https://example.sharepoint.com/evidence");
 			project.SetEqualitiesImpactAssessment(true, null, EqualitiesImpact.SomeImpact, null, "Mitigation", "sharepoint.edu.gov.uk/evidence");
 			project.SetReligiousBodyConsultation(
 				YesNoNotApplicableAnswer.No,
@@ -85,7 +85,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			project.SetLandTransaction(landTransactionApplication, landTransactionApplicationAdditionalInfo, landTransactionConsent, landtransactionConsentAdditionalInfo, landTransactionSupportingEvidence);
 			project.SetPlanningPermission(PlanningPermissionAnswer.No, "Awaiting final approval", "Planning permission evidence uploaded");
 			project.SetAdmissionsVariationRecommendation(AdmissionsVariationRecommendationAnswer.Approve);
-			project.SetRecommendation(Recommendation.Approve, "Recommendation details");
+			project.SetRecommendation(Recommendation.ApproveWithConditions, "Recommendation details");
 			project.SetOfstedInspection(proposedDecisionDate, false, "Ofsted standards not met", "Ofsted evidence");
 			project.SetFhaRisksOrIssuesRaised(true, "Risks need consideration", "FHA evidence");
 			project.SetLocalAuthorityObjections(true, "bad things n stuff", "i-did-do-it.com");
@@ -120,6 +120,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 
 			result.ConsultationDuration.ConsultationLastedMinimumThreeWeeks.Should().Be((int)ConsultationDurationAnswer.No);
 			result.ConsultationDuration.ConsultationDurationNotMetReason.Should().Be("Consultation was too short");
+			result.ConsultationDuration.SupportingEvidence.Should().Be("https://example.sharepoint.com/evidence");
 			result.ConsultationDuration.Status.Should().Be(nameof(SignificantChangeTaskStatus.Completed));
 
 			result.EqualitiesImpactAssessment.EqualitiesImpactAssessmentCompleted.Should().BeTrue();
@@ -170,7 +171,7 @@ namespace Dfe.Academies.Academisation.Service.UnitTest.Queries.SignificantChange
 			result.OfstedInspection.AdditionalInformation.Should().Be("Ofsted standards not met");
 			result.OfstedInspection.SupportingEvidence.Should().Be("Ofsted evidence");
 			result.OfstedInspection.Status.Should().Be(nameof(SignificantChangeTaskStatus.Completed));
-			result.Recommendation.Recommendation.Should().Be(Recommendation.Approve);
+			result.Recommendation.Recommendation.Should().Be(Recommendation.ApproveWithConditions);
 			result.Recommendation.RecommendationMoreInformation.Should().Be("Recommendation details");
 			result.Recommendation.Status.Should().Be(nameof(SignificantChangeTaskStatus.Completed));
 			result.FhaRisksOrIssuesRaised.FhaRisksOrIssuesRaised.Should().BeTrue();

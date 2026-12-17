@@ -1,4 +1,4 @@
-﻿using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
+using Dfe.Academies.Academisation.Domain.Core.SignificantChange;
 
 namespace Dfe.Academies.Academisation.Domain.SignificantChange;
 
@@ -27,6 +27,7 @@ public class SignificantChangeProjectDetails
 	public string? EqualitiesImpactSupportingEvidence { get; set; }
 	public ConsultationDurationAnswer? ConsultationLastedMinimumThreeWeeks { get; set; }
 	public string? ConsultationDurationNotMetReason { get; set; }
+	public string? ConsultationDurationSupportingEvidence { get; set; }
 	public FundingAnswer? FundingAnswer { get; set; }
 	public string? FundingAdditionalInformation { get; set; }
 	public string? FundingSupportingEvidence { get; set; }
@@ -197,11 +198,11 @@ public class SignificantChangeProjectDetails
 	public SignificantChangeTaskStatus GetConsultationDurationTaskStatus()
 	{
 		if (!ConsultationLastedMinimumThreeWeeks.HasValue
-		    && string.IsNullOrWhiteSpace(ConsultationDurationNotMetReason))
+		    && string.IsNullOrWhiteSpace(ConsultationDurationNotMetReason)
+		    && string.IsNullOrWhiteSpace(ConsultationDurationSupportingEvidence))
 			return SignificantChangeTaskStatus.NotStarted;
 
-		if (ConsultationLastedMinimumThreeWeeks is ConsultationDurationAnswer.Yes
-		    or ConsultationDurationAnswer.NoSatisfactoryConsultationCarriedOut)
+		if (ConsultationLastedMinimumThreeWeeks is ConsultationDurationAnswer.Yes)
 			return SignificantChangeTaskStatus.Completed;
 
 		if (ConsultationLastedMinimumThreeWeeks is ConsultationDurationAnswer.No

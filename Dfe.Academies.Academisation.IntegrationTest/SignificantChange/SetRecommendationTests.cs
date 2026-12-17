@@ -41,6 +41,31 @@ public class SetRecommendationTests(TestWebApplicationFactory factory) : IClassF
 	}
 
 	[Fact]
+	public async Task Put_WhenApprove_ClearsRecommendationMoreInformation()
+	{
+		var client = _factory.CreateClient();
+		var project = SignificantChangeProject.Create(
+			new SignificantChangeProjectOptions(123457, 1, "Test Trust", "12345678", "Change of age range", "Test School"),
+			DateTime.UtcNow);
+		project.SetRecommendation(Recommendation.Decline, "Old details");
+		_factory.Context.Add(project);
+		await _factory.Context.SaveChangesAsync();
+
+		var response = await client.PutAsJsonAsync($"/significant-change/{project.Id}/SetRecommendation",
+			new SetSignificantChangeRecommendationPublicCommand(Recommendation.Approve, "Should be cleared"));
+
+		_factory.Context.ChangeTracker.Clear();
+		var updated = await _factory.Context.Set<SignificantChangeProject>().SingleAsync(x => x.Id == project.Id);
+
+		Assert.Multiple(() =>
+		{
+			Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+			Assert.Equal(Recommendation.Approve, updated.Details.Recommendation);
+			Assert.Null(updated.Details.RecommendationMoreInformation);
+		});
+	}
+
+	[Fact]
 	public async Task Put_WhenProjectDoesNotExist_ReturnsNotFound()
 	{
 		var client = _factory.CreateClient();
