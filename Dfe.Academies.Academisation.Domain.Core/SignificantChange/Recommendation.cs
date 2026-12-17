@@ -4,7 +4,7 @@
 	{
 		Approve = 0,
 		ApproveWithConditions = 1,
-		Withdraw = 2,
-		Decline = 3
+		Decline = 2,
+		Withdraw = 3
 	}
 }
